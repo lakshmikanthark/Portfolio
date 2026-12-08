@@ -55,3 +55,4 @@ One-time setup: repository **Settings > Pages > Build and deployment > Source: G
 - [Release review](docs/REVIEW-RESULTS.md)
 - [Search readiness](docs/SEARCH-READINESS.md)
 - [Analytics setup](docs/MEASUREMENT-SETUP.md)
+- [Final audit, 9 Dec 2026](docs/FINAL-AUDIT-2026-12-09.md) and [Lighthouse results](docs/lighthouse-2026-12-09.csv)
