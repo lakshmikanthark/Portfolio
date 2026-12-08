@@ -23,7 +23,7 @@ Items 2 and 3 are fixed on the review branch. Item 1 is drafted and waiting for 
 | Policies | Homepage popup only | Privacy policy, terms of use, security.txt |
 | Exposed internal files | README, release notes, tests are public | Only website files are published |
 | Repository size | 45 MB, 17 unused files | 24 MB |
-| Content accuracy | 6 outdated statements | Drafted, waiting for approval |
+| Content accuracy | 6 outdated statements | Fixed (approved by LK 9 Dec) |
 | Automated tests | 73 groups pass | 73 groups pass, plus policy-page checks |
 
 ## 2. Method
@@ -57,11 +57,11 @@ Status: **Fixed** (on the branch), **Drafted** (waiting for LK's yes), **Decisio
 
 | # | Sev | Finding | Where | Status |
 |---|---|---|---|---|
-| C1 | High | TEA STUDIO described as "Independent web practice". LK rejected this on 4 Dec; working direction is "digital growth studio". | Homepage journey, homepage data, About page | Drafted |
-| C2 | High | Posterwa shown as "2023 - ongoing freelance work" with title "Business Operations & Digital Commerce". It has ended, started Sep 2023, and the official title is "Digital Marketing". | Homepage journey and data | Drafted, needs end month |
-| C3 | High | "Open to Business Analyst and Business Operations roles" in 14 places. LK confirmed a broad, work-first positioning. | Homepage contact, About (3), search data on 10 pages | Drafted |
-| C4 | Medium | "LKRK" listed as an alternate name, and "also known as LK and LKRK". LK asked not to use LKRK publicly. | Search data on every page | Drafted |
-| C5 | Medium | "The Dual Portfolio" and "This is my dual portfolio" (old positioning). | Homepage search data, About | Drafted |
+| C1 | High | TEA STUDIO described as "Independent web practice". LK rejected this on 4 Dec; working direction is "digital growth studio". | Homepage journey, homepage data, About page | Fixed: "Digital growth studio" on homepage, data and About |
+| C2 | High | Posterwa shown as "2023 - ongoing freelance work" with title "Business Operations & Digital Commerce". It has ended, started Sep 2023, and the official title is "Digital Marketing". | Homepage journey and data | Fixed: "Digital Marketing", Sep 2023 - Nov 2026 |
+| C3 | High | "Open to Business Analyst and Business Operations roles" in 14 places. LK confirmed a broad, work-first positioning. | Homepage contact, About (3), search data on 10 pages | Fixed: "Open to full-time roles and freelance projects" on all 14 |
+| C4 | Medium | "LKRK" listed as an alternate name, and "also known as LK and LKRK". LK asked not to use LKRK publicly. | Search data on every page | Fixed: LKRK removed everywhere, including the About intro and name FAQ |
+| C5 | Medium | "The Dual Portfolio" and "This is my dual portfolio" (old positioning). | Homepage search data, About | Fixed |
 | C6 | Low | Maison Solenne demo page title is "Maison Solenne, Private residences, Aurevia". LK treats AUREVIA as a legacy label. | Separate `aurevia-solenne` repo | Decision |
 | C7 | Medium | Résumé PDF not reviewed against the 4 Dec corrections. | `assets/resume.pdf` | Owner |
 
@@ -73,7 +73,7 @@ Status: **Fixed** (on the branch), **Drafted** (waiting for LK's yes), **Decisio
 | P2 | Medium | No terms of use. | Fixed: `/terms/` covers ownership, labelled concepts, the creative archive (brand marks do not imply sponsorship), acceptable use, no warranty, no contract from an enquiry, Indian law and Bengaluru courts |
 | P3 | Medium | Policy links missing from inner pages. | Fixed: every footer and the homepage privacy popup |
 | P4 | Low | No `security.txt`. | Fixed (expires 8 Dec 2027; renew yearly) |
-| P5 | Medium | The privacy page says analytics data is kept for "the retention period configured". The real GA4 setting should be stated. | Owner: check GA4 Admin > Data retention |
+| P5 | Medium | The privacy page says analytics data is kept for "the retention period configured". The real GA4 setting should be stated. | Fixed: states "no more than 14 months", the GA4 maximum for this property type |
 | P6 | Low | Policies are a careful draft, not legal advice. | Owner: optional lawyer review |
 
 ### Security
@@ -90,7 +90,7 @@ Status: **Fixed** (on the branch), **Drafted** (waiting for LK's yes), **Decisio
 
 | # | Sev | Finding | Status |
 |---|---|---|---|
-| F1 | High | The homepage transfers 5.97 MB: 3D knight mesh 2.6 MB, flame GIF 2.0 MB, poster textures 0.8 MB. Its first paint is about 2.0 s on simulated mobile, then the visitor waits behind the loader until the 3D is ready. | (a) Fixed: the flame is now a lossless animated WebP, identical in every pixel of all 68 frames, 2.02 MB to 1.54 MB (lossy versions were rejected because they changed the image). Fonts and the 3D mesh now start downloading as the page opens instead of after the scripts run. (b) Decision: show the menu and contact before the 3D finishes (a behaviour change) |
+| F1 | High | The homepage transfers 5.97 MB: 3D knight mesh 2.6 MB, flame GIF 2.0 MB, poster textures 0.8 MB. Its first paint is about 2.0 s on simulated mobile, then the visitor waits behind the loader until the 3D is ready. | (a) Fixed: the flame is now a lossless animated WebP, identical in every pixel of all 68 frames, 2.02 MB to 1.54 MB (lossy versions were rejected because they changed the image). The old GIF is deleted from the repo. Fonts and the 3D mesh now start downloading as the page opens instead of after the scripts run. (b) Decision: show the menu and contact before the 3D finishes (a behaviour change) |
 | F2 | Medium | Text jumps on load on three inner pages (layout shift 0.105 to 0.148 on mobile; Google's "good" limit is 0.1). The intro paragraph reflows when the DM Sans font arrives. | Fixed: DM Sans and Teko preloaded on all inner and policy pages. Layout shift is now 0 and mobile performance 100 on the four affected pages |
 | F3 | Low | GitHub Pages caches every file for 10 minutes only, so repeat visitors re-check the 6 MB of assets. | Fixed only by S1 (Cloudflare cache rules) |
 | F4 | Info | The homepage could not get a fair Lighthouse score here because the cloud browser has no graphics card and draws the 3D in slow software mode. | Owner: run PageSpeed Insights on the real phone/desktop |
@@ -107,7 +107,7 @@ Status: **Fixed** (on the branch), **Drafted** (waiting for LK's yes), **Decisio
 | # | Sev | Finding | Status |
 |---|---|---|---|
 | D1 | Pass | 11 canonical pages, unique titles and descriptions, valid structured data, share cards with real image sizes, sitemap, robots and llms.txt all agree. | No action |
-| D2 | Medium | The sitemap `lastmod` dates are 4 Nov or missing; refresh them when the wording fixes ship. | Do with C1 to C5 |
+| D2 | Medium | The sitemap `lastmod` dates were 4 Nov or missing. | Fixed: all 11 set to 2026-12-09 |
 | D3 | Low | SEONY and NextMove demos are JavaScript-only, so search engines see little content. | Decision, separate repos |
 | D4 | Owner | Search Console/Bing sitemap submission and GA4 receipt have never been verified. | Owner, after publishing |
 
