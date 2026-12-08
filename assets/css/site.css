@@ -434,3 +434,5 @@ html.motion-fallback .archive-controls,html:not(.js) .archive-controls{display:n
 /* Decorative footer text must never cover navigation hit targets. */
 .footer-lk,.footer-signature{pointer-events:none}
 .footer-nav{position:relative;z-index:1}
+/* Same flame frames as the original GIF, losslessly re-encoded as animated WebP (24% smaller). */
+.flame-edge-frame{background-image:url('../media/088d7b4e6549ff3d.webp')}
