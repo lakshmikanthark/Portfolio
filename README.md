@@ -44,6 +44,10 @@ The suite protects the approved design: original animation code, media, fonts an
 
 One-time setup: repository **Settings > Pages > Build and deployment > Source: GitHub Actions**. The custom domain and DNS stay as they are.
 
+## Licence
+
+All rights reserved, see `LICENSE`. Fonts (SIL OFL 1.1) and web-vitals (Apache 2.0) keep their own licences in `assets/licenses/`.
+
 ## Rules for changes
 
 - The design, layout and animation are approved. Do not redesign.

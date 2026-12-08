@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Publish website files only: no markdown, tests, docs or CI config.
-      - run: rsync -a --exclude '.git*' --exclude '.github' --exclude 'tests' --exclude 'docs' --exclude '*.md' ./ _site/
+      - run: rsync -a --exclude '.git*' --exclude '.github' --exclude 'tests' --exclude 'docs' --exclude '*.md' --exclude 'LICENSE' ./ _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
