@@ -128,7 +128,7 @@ class Site(unittest.TestCase):
                 for person in people:
                     self.assertEqual(person['@id'], BASE + '#person')
                     self.assertEqual(person['name'], 'Lakshmikantha R K')
-                    self.assertEqual(person['alternateName'], ['LK', 'Lakshmikantha RK', 'LKRK'])
+                    self.assertEqual(person['alternateName'], ['LK', 'Lakshmikantha RK'])
 
     def test_local_references_fragments_and_csp(self):
         docs = {**self.docs, BASE + '404.html': HTML((ROOT / '404.html').read_text())}
@@ -203,7 +203,7 @@ class Site(unittest.TestCase):
         self.assertEqual(data['profile']['email'], 'lakshmikanthark20@gmail.com')
         jobs = {item['company']: item['period'] for item in data['experience']}
         self.assertEqual(jobs['Hiland Realty'], 'Jan – Sep 2026')
-        self.assertEqual(jobs['Posterwa'], '2023 – ongoing freelance work')
+        self.assertEqual(jobs['Posterwa'], 'Sep 2023 – Nov 2026')
         for key, count in [('projects', 4), ('experiments', 4), ('artworks', 8)]:
             self.assertEqual(len(data[key]), count)
         for project in data['projects']:
