@@ -132,6 +132,14 @@ class Site(unittest.TestCase):
 
     def test_local_references_fragments_and_csp(self):
         docs = {**self.docs, BASE + '404.html': HTML((ROOT / '404.html').read_text())}
+        for slug in ('privacy/', 'terms/'):
+            policy = HTML((ROOT / slug / 'index.html').read_text())
+            self.assertTrue(any(t == 'meta' and a.get('name') == 'robots' and 'noindex' in a['content'] for t, a in policy.tags))
+            docs[BASE + slug] = policy
+        for url, doc in self.docs.items():
+            with self.subTest(policy_links=url):
+                hrefs = {a.get('href') for t, a in doc.tags if t == 'a'}
+                self.assertTrue({'/privacy/', '/terms/'} <= hrefs, 'Every page links the policies')
         checked = 0
         for url, doc in docs.items():
             with self.subTest(url=url):
