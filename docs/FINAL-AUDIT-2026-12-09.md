@@ -19,7 +19,7 @@ Items 2 and 3 are fixed on the review branch. Item 1 is drafted and waiting for 
 | Area | Live today | After the cleanup branch |
 |---|---|---|
 | Inner pages, Lighthouse (mobile / desktop) | Performance 94 to 100, Accessibility 100, Best practices 100, SEO 100 | Same, plus new pages at 100 / 100 / 100 |
-| Homepage weight | 5.97 MB | 5.97 MB (unchanged, needs a decision) |
+| Homepage weight | 5.97 MB | about 5.5 MB (flame re-encoded without any visual change) |
 | Policies | Homepage popup only | Privacy policy, terms of use, security.txt |
 | Exposed internal files | README, release notes, tests are public | Only website files are published |
 | Repository size | 45 MB, 17 unused files | 24 MB |
@@ -90,8 +90,8 @@ Status: **Fixed** (on the branch), **Drafted** (waiting for LK's yes), **Decisio
 
 | # | Sev | Finding | Status |
 |---|---|---|---|
-| F1 | High | The homepage transfers 5.97 MB: 3D knight mesh 2.6 MB, flame GIF 2.0 MB, poster textures 0.8 MB. Its first paint is about 2.0 s on simulated mobile, then the visitor waits behind the loader until the 3D is ready. | Decision: (a) turn the flame GIF into a looping video or animated WebP (likely saves 1.2 to 1.6 MB, same look), (b) show the menu and contact before the 3D finishes. Both need a side-by-side visual check |
-| F2 | Medium | Text jumps on load on three inner pages (layout shift 0.105 to 0.148 on mobile; Google's "good" limit is 0.1). The intro paragraph reflows when the DM Sans font arrives. | Ready to fix: add a font preload line to each inner page. No visual change |
+| F1 | High | The homepage transfers 5.97 MB: 3D knight mesh 2.6 MB, flame GIF 2.0 MB, poster textures 0.8 MB. Its first paint is about 2.0 s on simulated mobile, then the visitor waits behind the loader until the 3D is ready. | (a) Fixed: the flame is now a lossless animated WebP, identical in every pixel of all 68 frames, 2.02 MB to 1.54 MB (lossy versions were rejected because they changed the image). Fonts and the 3D mesh now start downloading as the page opens instead of after the scripts run. (b) Decision: show the menu and contact before the 3D finishes (a behaviour change) |
+| F2 | Medium | Text jumps on load on three inner pages (layout shift 0.105 to 0.148 on mobile; Google's "good" limit is 0.1). The intro paragraph reflows when the DM Sans font arrives. | Fixed: DM Sans and Teko preloaded on all inner and policy pages. Layout shift is now 0 and mobile performance 100 on the four affected pages |
 | F3 | Low | GitHub Pages caches every file for 10 minutes only, so repeat visitors re-check the 6 MB of assets. | Fixed only by S1 (Cloudflare cache rules) |
 | F4 | Info | The homepage could not get a fair Lighthouse score here because the cloud browser has no graphics card and draws the 3D in slow software mode. | Owner: run PageSpeed Insights on the real phone/desktop |
 
