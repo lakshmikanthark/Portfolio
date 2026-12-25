@@ -95,7 +95,7 @@
     }else if(section==='archive'){
       const enter=fade(p,.015,.145),shrink=fade(p,.235,.315),exit=fade(p,.91,.995);
       out.heading={alpha:enter*(1-exit),y:-31*shrink,scale:mix(1,mobile?.49:.26,shrink),lit:range(p,.055,.20)};
-      out.ring={alpha:fade(p,.325,.38)*(1-exit),q:range(p,.39,.87)*7};
+      out.ring={alpha:fade(p,.325,.38)*(1-exit),q:range(p,.39,.87)*5};
       // Incoming covers for both red chapters are applied at their boundaries.
       out.phase=p<.145?'heading-enter':p<.325?'heading-settle':'ring';
     }else if(section==='afterhours'){
@@ -177,7 +177,7 @@
     const footerVisible=section==='footer'||layout.some(item=>item.id==='footer'&&scrollY+h>item.top);
     immerse.classList.toggle('is-suppressed',dialogOpen||footerVisible);
     const openingReady=section!=='home'||clock-completedClock>=1000;
-    const visible=openingReady&&!dialogOpen&&!footerVisible&&openingDone&&!openingRevealPending&&!reduce.matches
+    const visible=section!=='journey'&&section!=='contact'&&openingReady&&!dialogOpen&&!footerVisible&&openingDone&&!openingRevealPending&&!reduce.matches
       &&!root.LKSmoothScroll?.scrolling&&time-lastScrollActivity>=1000;
     immerse.classList.toggle('is-visible',visible);
   }
@@ -342,7 +342,7 @@
     const archive=sample('archive',progress('archive'),opts),art=archive.ring;artIndex=Math.round(art.q);
     show(archiveHeading,archive.heading.alpha,`translate(-50%,-50%) translateY(${archive.heading.y}svh) scale(${archive.heading.scale})`);light(archiveLetters,archive.heading.lit);
     show(ring,art.alpha);show(archiveBottom,art.alpha);set(ring,'pointerEvents',art.alpha>.1?'auto':'none');
-    artCards.forEach((card,i)=>{const angle=(i-art.q)*Math.PI/4,xx=Math.sin(angle)*w*(w<768?.35:.37),zz=Math.cos(angle)*w*(w<768?.16:.12),yy=-Math.cos(angle)*h*.025;
+    artCards.forEach((card,i)=>{const angle=(i-art.q)*Math.PI/3,xx=Math.sin(angle)*w*(w<768?.35:.37),zz=Math.cos(angle)*w*(w<768?.16:.12),yy=-Math.cos(angle)*h*.025;
       set(card,'transform',`translate3d(calc(-50% + ${xx}px),calc(-50% + ${yy}px),${zz}px) rotateY(${-angle*180/Math.PI}deg)`);show(card,.42+clamp((Math.cos(angle)+1)/2)*.58);card.setAttribute('aria-current',String(i===artIndex));card.tabIndex=i===artIndex&&art.alpha>.1?0:-1;});
     const caption=$('art-caption');if(caption&&root.LK_CONTENT?.artworks[artIndex])caption.textContent=root.LK_CONTENT.artworks[artIndex].title;
     const after=sample('afterhours',progress('afterhours'),opts),gallery=after.gallery;

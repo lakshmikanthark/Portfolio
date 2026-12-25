@@ -202,10 +202,17 @@ class Site(unittest.TestCase):
         self.assertEqual(data['profile']['fullName'], 'Lakshmikantha R K')
         self.assertEqual(data['profile']['email'], 'lakshmikanthark20@gmail.com')
         jobs = {item['company']: item['period'] for item in data['experience']}
-        self.assertEqual(jobs['Hiland Realty'], 'Jan – Sep 2026')
-        self.assertEqual(jobs['Posterwa'], 'Sep 2023 – Nov 2026')
-        for key, count in [('projects', 4), ('experiments', 4), ('artworks', 8)]:
+        self.assertEqual(jobs['Hiland Realty'], 'Jan – Nov 2026')
+        self.assertEqual(jobs['Technofly Solutions'], 'Feb – May 2026')
+        self.assertEqual(jobs['Posterwa'], 'Sep – Nov 2023')
+        for key, count in [('projects', 4), ('experiments', 4), ('artworks', 6)]:
             self.assertEqual(len(data[key]), count)
+        page = (ROOT / 'index.html').read_text()
+        self.assertEqual(page.count('data-art="'), len(data['artworks']))
+        self.assertNotIn('Marlboro', page)
+        for project in data['projects'] + data['experiments']:
+            self.assertTrue((ROOT / project['image']).is_file())
+            self.assertTrue((ROOT / project['previewVideo']).is_file())
         for project in data['projects']:
             self.assertTrue(project['status'])
 
