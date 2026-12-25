@@ -43,7 +43,10 @@
     const matrix=[width*.5*da+ax,height*.48*da,0,da,
       0,1,0,0,0,0,1,0,
       width*.5*dc+xc-ax*pw/2,height*.48*dc+height*.01-ph/2,0,dc];
-    return {matrix,depth,visible:Math.min(dc,dc+da*pw)>.001};
+    // A focused card is about 1.1x. Fade cards that swing closer than that, or
+    // they balloon past the lens and sweep across the header.
+    const near=Math.min(dc,dc+da*pw),alpha=near>.001?1-fade(1/near,1.18,1.36):0;
+    return {matrix,depth,alpha,visible:alpha>.001};
   }
   // Both boundaries share exactly the same full incoming wipe and retreat.
   function coverFlame(p){
@@ -179,7 +182,7 @@
     const footerVisible=section==='footer'||layout.some(item=>item.id==='footer'&&scrollY+h>item.top);
     immerse.classList.toggle('is-suppressed',dialogOpen||footerVisible);
     const openingReady=section!=='home'||clock-completedClock>=1000;
-    const visible=section!=='journey'&&section!=='contact'&&state.phase!=='flame-reveal'&&openingReady&&!dialogOpen&&!footerVisible&&openingDone&&!openingRevealPending&&!reduce.matches
+    const visible=section!=='journey'&&section!=='contact'&&state.phase!=='flame-reveal'&&state.phase!=='contact-pose'&&openingReady&&!dialogOpen&&!footerVisible&&openingDone&&!openingRevealPending&&!reduce.matches
       &&!root.LKSmoothScroll?.scrolling&&time-lastScrollActivity>=1000;
     immerse.classList.toggle('is-visible',visible);
   }
@@ -363,7 +366,7 @@
     const positions=[[-.65,0,30],[.65,0,-30],[-.30,-.80,0],[.30,-.80,0]];
     const projections=positions.map(position=>projectCard(camera,position,roomWidth,roomHeight,unit,w<768?650:1000,panelHeight));
     const depthOrder=projections.map((p,i)=>({depth:p.depth,i})).sort((a,b)=>a.depth-b.depth);
-    panels.forEach((panel,i)=>{const projected=projections[i];set(panel,'transform',`matrix3d(${projected.matrix.join(',')})`);set(panel,'visibility',projected.visible?'visible':'hidden');set(panel,'zIndex',depthOrder.findIndex(p=>p.i===i)+1);show(panel,1);});
+    panels.forEach((panel,i)=>{const projected=projections[i];set(panel,'transform',`matrix3d(${projected.matrix.join(',')})`);set(panel,'visibility',projected.visible?'visible':'hidden');set(panel,'zIndex',depthOrder.findIndex(p=>p.i===i)+1);show(panel,projected.alpha);});
     let flame=state.flame;
     const coverLength=Math.max(1,h*redCoverScreens);
     for(const id of ['archive-entry','archive-exit']){
@@ -372,6 +375,8 @@
     }
     flameFrame(flame,clock);
     updateImmerse(time,section,{...state,flame});
+    // On phones the contact text fills the corner where Connect sits.
+    set(heroUtilities,'visibility',w<768&&state.phase==='contact-pose'?'hidden':'');
     try{root.LKScene?.render(state.scene,clock);if(root.LKScene)doc.classList.add('scene-ready');}catch{doc.classList.remove('scene-ready');}
     // The loader comes down only AFTER the formation frame and its heading
     // opacity have been applied, avoiding an intermediate settled Knight.
