@@ -478,3 +478,10 @@ html[data-chapter="journey"] .header,html[data-chapter="contact"] .header{backgr
 @media(max-width:767px){#immerse-hint[data-section="work"],#immerse-hint[data-section="services"]{left:72%}}
 @media(min-width:768px){.archive-bottom{bottom:max(9svh,82px)}}
 @media(min-width:768px){.footer{padding-top:max(10svh,100px);padding-bottom:max(9svh,84px)}.footer-lk{font-size:clamp(130px,90svh - 306px,35vw)}}
+/* Phones and tablets: draw the floor small and scale it up (about 1/6 of the memory),
+   and rest the header shimmer while the heavy sections are on screen. */
+@media(max-width:1023px){
+.faceted-floor{left:calc(var(--room-unit)*-.64);width:calc(var(--room-unit)*1.28);height:calc(var(--room-unit)*1.2);transform:translateZ(calc(var(--room-unit)*-1.6)) rotateX(82deg) scale(2.5);will-change:transform}
+.faceted-floor svg{filter:none}
+html:is([data-chapter="archive-exit"],[data-chapter="afterhours"],[data-chapter="black-pause"],[data-chapter="finale"],[data-chapter="contact"]) .header *{animation-play-state:paused}
+}
