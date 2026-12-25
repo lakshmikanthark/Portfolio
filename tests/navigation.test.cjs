@@ -114,20 +114,20 @@ test('Immerse returns after exactly one idle second', () => {
   h.update(2000); assert.equal(h.classes.has('is-visible'), true);
 });
 
-test('Immerse remains available in all thirteen chapters before the footer', () => {
+test('Immerse appears in every chapter except the text-heavy journey and contact', () => {
   for (const section of ['home','introduction','eye','services','work','journey','archive-entry','archive','archive-exit','afterhours','black-pause','finale','contact']) {
     const h = hint(); h.context.lastHintSection = section;
     h.update(1500, section, {phase:'black',flame:{coverage:1}});
-    assert.equal(h.classes.has('is-visible'), true, section);
+    assert.equal(h.classes.has('is-visible'), !['journey','contact'].includes(section), section);
   }
 });
 
-test('Immerse hides as soon as the footer enters the viewport, including the contact boundary', () => {
-  const h = hint(); h.context.lastHintSection = 'contact';
+test('Immerse hides as soon as the footer enters the viewport, including the last boundary', () => {
+  const h = hint(); h.context.lastHintSection = 'finale';
   h.context.layout = [{ id: 'footer', top: 5000 }];
-  h.context.scrollY = 4099; h.update(1500, 'contact');
+  h.context.scrollY = 4099; h.update(1500, 'finale');
   assert.equal(h.classes.has('is-visible'), true);
-  h.context.scrollY = 4101; h.update(1510, 'contact');
+  h.context.scrollY = 4101; h.update(1510, 'finale');
   assert.equal(h.classes.has('is-visible'), false);
   h.update(3000, 'footer'); assert.equal(h.classes.has('is-visible'), false);
 });
