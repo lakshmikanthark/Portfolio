@@ -306,7 +306,7 @@
     for(const el of [...serviceCards,...projectCards,...artCards,...panels]){el.style.opacity='';el.style.transform='';el.inert=false;el.tabIndex=el.matches('.art-piece')?0:el.tabIndex;}
     for(const el of $$('.project-image'))el.style.clipPath='';
     for(const letter of [...introLetters,...workLetters,...archiveLetters])letter.classList.add('lit');
-    if(aperture)aperture.style.clipPath='';set(flames,'opacity','0');reducedApplied=true;
+    if(aperture){aperture.style.clipPath='';aperture.style.display='';}set(flames,'opacity','0');reducedApplied=true;
   }
   function update(time){
     frame=0;if(document.hidden)return;
@@ -356,9 +356,13 @@
     // Split the two opaque title halves; the room behind stays continuous.
     afterCurtains.forEach((half,i)=>set(half,'transform',`translateX(${(i?1:-1)*gallery.aperture*100}%)`));
     show(aperture,1);set(aperture,'clipPath','none');
+    // The 3D room is the heaviest thing on the page. Drop it when it is more than
+    // a screen away, or iPhones run short of graphics memory and flicker the header.
+    const roomAt=layout.find(s=>s.id==='afterhours'),roomNear=!roomAt||smoothedY>roomAt.top-h*2&&smoothedY<roomAt.top+roomAt.height;
+    set(aperture,'display',roomNear?'':'none');
     const unit=Math.min(w<768?w*1.45:w*.72,h*1.25,1100),camera=after.camera;
     // Cards are as tall as the tallest one needs, so recordings are never cropped.
-    if(unit!==roomUnit&&playWorld){
+    if(roomNear&&unit!==roomUnit&&playWorld){
       roomUnit=unit;playWorld.style.setProperty('--room-unit',unit+'px');playWorld.style.setProperty('--panel-height','auto');
       panelHeight=Math.max(...panels.map(panel=>panel.offsetHeight));playWorld.style.setProperty('--panel-height',panelHeight+'px');
     }
