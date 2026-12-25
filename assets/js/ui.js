@@ -374,7 +374,7 @@
     const form=enquiryForm,fields=Object.fromEntries(new FormData(form));
     const reason=form.elements.reason.selectedOptions[0].textContent;
     const service=form.elements.service.selectedOptions[0].textContent;
-    const subject=reason+(fields.service?' — '+service:'')+' | '+fields.name.trim();
+    const subject=reason+(fields.service?': '+service:'')+' | '+fields.name.trim();
     const body=['Hi Lakshmikantha,','','Name: '+fields.name.trim(),'Email: '+fields.email.trim(),
       'Enquiry: '+reason,'Service: '+service,...(fields.organization.trim()?['Organization / website: '+fields.organization.trim()]:[]),
       '',fields.message.trim()].join('\r\n');
