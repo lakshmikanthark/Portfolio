@@ -276,3 +276,7 @@ test('Fire chapters are longer than one screen and match the stylesheet', () => 
   assert.ok(css.includes(`.flame-scene{height:calc(100dvh + ${redChapterScreens * 100}svh)}`));
   assert.ok(css.includes(`+ ${archiveTailScreens * 100}svh)}`));
 });
+
+test('Every site script parses', () => {
+  for (const file of fs.readdirSync(path.join(__dirname, '..', 'assets/js'))) new vm.Script(read('assets/js/' + file), { filename: file });
+});
