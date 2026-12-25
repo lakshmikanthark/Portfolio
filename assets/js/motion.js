@@ -218,7 +218,8 @@
       const content=contactCopy.getBoundingClientRect().height;
       contactComposition.style.setProperty('--contact-extra',(content>minimum?content*.3:0)+'px');
     }
-    layout=sections.map(el=>({id:el.id,top:el.offsetTop,height:el.offsetHeight}));
+    // Reduced motion hides some sections; hidden ones report top 0 and would win locate().
+    layout=sections.filter(el=>el.offsetHeight).map(el=>({id:el.id,top:el.offsetTop,height:el.offsetHeight}));
     // Read stable geometry together, before the frame starts writing styles.
     // Resize, font completion and the main ResizeObserver invalidate this cache.
     serviceStep=serviceWindow?.clientWidth||w*.5;
