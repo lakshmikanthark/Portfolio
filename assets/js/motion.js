@@ -31,10 +31,10 @@
   // Project each card into one flat layer. Its z coordinates stay zero, so
   // mobile compositors cannot BSP-split the surface against the 3D room.
   // These are the same camera, card rotations and perspective as the room.
-  function projectCard(camera,placement,width,height,unit,perspective){
+  function projectCard(camera,placement,width,height,unit,perspective,ph=unit*.59){
     const [x,z,yaw]=placement,angle=camera.yaw*Math.PI/180;
     const co=Math.cos(angle),si=Math.sin(angle),turn=(camera.yaw+yaw)*Math.PI/180;
-    const pw=unit*.44,ph=unit*.59,ax=Math.cos(turn),az=-Math.sin(turn);
+    const pw=unit*.44,ax=Math.cos(turn),az=-Math.sin(turn);
     const xc=(co*(x-camera.x)+si*z)*unit;
     const depth=(-si*(x-camera.x)+co*z+camera.z-.15)*unit;
     const da=-az/perspective,dc=1-(depth-az*pw/2)/perspective;
@@ -128,7 +128,7 @@
         out.phase=p<.83?'knight-forming':p<.85?'particle-hold':p<.90?'settling':p<.95?'positioning':'contact-pose';
       }
     }else if(section==='contact'){
-      scene.form=1;scene.surface=1;scene.alpha=clamp((options.contactBottom??h)/Math.max(1,h*.6));
+      scene.form=1;scene.surface=1;scene.alpha=clamp((options.contactBottom??h)/Math.max(1,h*.6))*(mobile?1-.8*fade(p,.1,.5):1);
       scene.x=mobile?.5:.245;scene.y=mobile?.22:.5;scene.scale=mobile?.52:1.02;scene.rotation=-.45+idle;scene.redEye=false;scene.shimmer=1.5;
       out.phase='contact-pose';
     }
@@ -157,7 +157,7 @@
   const contactCopy=$('.contact-copy'),contactComposition=$('.contact-composition');
   const afterCurtains=$$('.after-curtain'),aperture=$('.play-aperture'),playWorld=$('.play-world'),room=$('.experiment-room'),panels=$$('.experiment-panel');
   let w=innerWidth,h=innerHeight,layout=[],measureNeeded=true,smoothedY=scrollY,clock=0,lastTime=0,frame=0,paused=false,current='',artIndex=0,debug={},reducedApplied=false;
-  let serviceStep=0,projectStep=0,roomWidth=0,roomHeight=0;
+  let serviceStep=0,projectStep=0,roomWidth=0,roomHeight=0,roomUnit=0,panelHeight=0;
   const immerse=$('immerse-hint');
   let lastScrollActivity=performance.now(),lastHintSection='';
   function hideImmerse(){immerse?.classList.remove('is-visible');}
@@ -350,10 +350,14 @@
     afterCurtains.forEach((half,i)=>set(half,'transform',`translateX(${(i?1:-1)*gallery.aperture*100}%)`));
     show(aperture,1);set(aperture,'clipPath','none');
     const unit=Math.min(w<768?w*1.45:w*.72,h*1.25,1100),camera=after.camera;
-    playWorld?.style.setProperty('--room-unit',unit+'px');
+    // Cards are as tall as the tallest one needs, so recordings are never cropped.
+    if(unit!==roomUnit&&playWorld){
+      roomUnit=unit;playWorld.style.setProperty('--room-unit',unit+'px');playWorld.style.setProperty('--panel-height','auto');
+      panelHeight=Math.max(...panels.map(panel=>panel.offsetHeight));playWorld.style.setProperty('--panel-height',panelHeight+'px');
+    }
     set(room,'transform',`translateZ(${(camera.z-.15)*unit}px) rotateY(${camera.yaw}deg) translateX(${-camera.x*unit}px)`);
     const positions=[[-.65,0,30],[.65,0,-30],[-.30,-.80,0],[.30,-.80,0]];
-    const projections=positions.map(position=>projectCard(camera,position,roomWidth,roomHeight,unit,w<768?650:1000));
+    const projections=positions.map(position=>projectCard(camera,position,roomWidth,roomHeight,unit,w<768?650:1000,panelHeight));
     const depthOrder=projections.map((p,i)=>({depth:p.depth,i})).sort((a,b)=>a.depth-b.depth);
     panels.forEach((panel,i)=>{const projected=projections[i];set(panel,'transform',`matrix3d(${projected.matrix.join(',')})`);set(panel,'visibility',projected.visible?'visible':'hidden');set(panel,'zIndex',depthOrder.findIndex(p=>p.i===i)+1);show(panel,1);});
     let flame=state.flame;

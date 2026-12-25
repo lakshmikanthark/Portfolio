@@ -94,7 +94,7 @@
     const fonts=document.fonts?.load?Promise.all(['400 16px "DM Sans"','500 80px Teko','400 40px Ruthie'].map(font=>document.fonts.load(font))):Promise.resolve();
     await Promise.all([fonts.then(()=>advance('fonts')),reduced?Promise.resolve():prepareScene()]);
     if(fallback)return;
-    await load('assets/js/motion.js?v=six-posters-20261225');if(fallback)return;advance('motion');
+    await load('assets/js/motion.js?v=full-previews-20261225');if(fallback)return;advance('motion');
     await load('assets/js/videos.js');if(fallback)return;advance('previews');
     state.ready=true;state.state='ready';clearTimeout(rescue);syncProgress();
   }
