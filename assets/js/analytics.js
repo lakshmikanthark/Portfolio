@@ -13,7 +13,7 @@
   preferences.hidden=false;
   function render(){
     const reason=privacyReason();
-    status.textContent=reason?'Analytics is off — your browser sends '+reason+'.':!configured?'Analytics is off in this preview.':choice==='decline'?'Analytics is off by your choice.':tagState==='error'?'Google Analytics could not connect.':active?(tagState==='ready'?'Analytics is enabled in this browser.':'Connecting to Google Analytics…'):'Analytics stays off until you choose.';
+    status.textContent=reason?'Analytics is off because your browser sends '+reason+'.':!configured?'Analytics is off in this preview.':choice==='decline'?'Analytics is off by your choice.':tagState==='error'?'Google Analytics could not connect.':active?(tagState==='ready'?'Analytics is enabled in this browser.':'Connecting to Google Analytics…'):'Analytics stays off until you choose.';
     help.textContent=reason?'This site honours that preference. To allow analytics, change '+reason+' in your browser privacy settings, then reload this page.':!configured?'You can review these preferences here. Google tracking runs only on lakshmikantha.in.':tagState==='error'&&choice!=='decline'?'Your browser, an extension or the network may be blocking the connection. You can try again or keep analytics off.':!saved?'Your browser could not save this choice. It applies only to this page.':'';
     help.hidden=!help.textContent;
     allow.disabled=!configured||!!reason||active;

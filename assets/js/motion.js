@@ -31,10 +31,10 @@
   // Project each card into one flat layer. Its z coordinates stay zero, so
   // mobile compositors cannot BSP-split the surface against the 3D room.
   // These are the same camera, card rotations and perspective as the room.
-  function projectCard(camera,placement,width,height,unit,perspective){
+  function projectCard(camera,placement,width,height,unit,perspective,ph=unit*.59){
     const [x,z,yaw]=placement,angle=camera.yaw*Math.PI/180;
     const co=Math.cos(angle),si=Math.sin(angle),turn=(camera.yaw+yaw)*Math.PI/180;
-    const pw=unit*.44,ph=unit*.59,ax=Math.cos(turn),az=-Math.sin(turn);
+    const pw=unit*.44,ax=Math.cos(turn),az=-Math.sin(turn);
     const xc=(co*(x-camera.x)+si*z)*unit;
     const depth=(-si*(x-camera.x)+co*z+camera.z-.15)*unit;
     const da=-az/perspective,dc=1-(depth-az*pw/2)/perspective;
@@ -95,7 +95,7 @@
     }else if(section==='archive'){
       const enter=fade(p,.015,.145),shrink=fade(p,.235,.315),exit=fade(p,.91,.995);
       out.heading={alpha:enter*(1-exit),y:-31*shrink,scale:mix(1,mobile?.49:.26,shrink),lit:range(p,.055,.20)};
-      out.ring={alpha:fade(p,.325,.38)*(1-exit),q:range(p,.39,.87)*7};
+      out.ring={alpha:fade(p,.325,.38)*(1-exit),q:range(p,.39,.87)*5};
       // Incoming covers for both red chapters are applied at their boundaries.
       out.phase=p<.145?'heading-enter':p<.325?'heading-settle':'ring';
     }else if(section==='afterhours'){
@@ -128,7 +128,7 @@
         out.phase=p<.83?'knight-forming':p<.85?'particle-hold':p<.90?'settling':p<.95?'positioning':'contact-pose';
       }
     }else if(section==='contact'){
-      scene.form=1;scene.surface=1;scene.alpha=clamp((options.contactBottom??h)/Math.max(1,h*.6));
+      scene.form=1;scene.surface=1;scene.alpha=clamp((options.contactBottom??h)/Math.max(1,h*.6))*(mobile?1-.8*fade(p,.1,.5):1);
       scene.x=mobile?.5:.245;scene.y=mobile?.22:.5;scene.scale=mobile?.52:1.02;scene.rotation=-.45+idle;scene.redEye=false;scene.shimmer=1.5;
       out.phase='contact-pose';
     }
@@ -157,7 +157,7 @@
   const contactCopy=$('.contact-copy'),contactComposition=$('.contact-composition');
   const afterCurtains=$$('.after-curtain'),aperture=$('.play-aperture'),playWorld=$('.play-world'),room=$('.experiment-room'),panels=$$('.experiment-panel');
   let w=innerWidth,h=innerHeight,layout=[],measureNeeded=true,smoothedY=scrollY,clock=0,lastTime=0,frame=0,paused=false,current='',artIndex=0,debug={},reducedApplied=false;
-  let serviceStep=0,projectStep=0,roomWidth=0,roomHeight=0;
+  let serviceStep=0,projectStep=0,roomWidth=0,roomHeight=0,roomUnit=0,panelHeight=0;
   const immerse=$('immerse-hint');
   let lastScrollActivity=performance.now(),lastHintSection='';
   function hideImmerse(){immerse?.classList.remove('is-visible');}
@@ -177,7 +177,7 @@
     const footerVisible=section==='footer'||layout.some(item=>item.id==='footer'&&scrollY+h>item.top);
     immerse.classList.toggle('is-suppressed',dialogOpen||footerVisible);
     const openingReady=section!=='home'||clock-completedClock>=1000;
-    const visible=openingReady&&!dialogOpen&&!footerVisible&&openingDone&&!openingRevealPending&&!reduce.matches
+    const visible=section!=='journey'&&section!=='contact'&&openingReady&&!dialogOpen&&!footerVisible&&openingDone&&!openingRevealPending&&!reduce.matches
       &&!root.LKSmoothScroll?.scrolling&&time-lastScrollActivity>=1000;
     immerse.classList.toggle('is-visible',visible);
   }
@@ -218,7 +218,8 @@
       const content=contactCopy.getBoundingClientRect().height;
       contactComposition.style.setProperty('--contact-extra',(content>minimum?content*.3:0)+'px');
     }
-    layout=sections.map(el=>({id:el.id,top:el.offsetTop,height:el.offsetHeight}));
+    // Reduced motion hides some sections; hidden ones report top 0 and would win locate().
+    layout=sections.filter(el=>el.offsetHeight).map(el=>({id:el.id,top:el.offsetTop,height:el.offsetHeight}));
     // Read stable geometry together, before the frame starts writing styles.
     // Resize, font completion and the main ResizeObserver invalidate this cache.
     serviceStep=serviceWindow?.clientWidth||w*.5;
@@ -342,7 +343,7 @@
     const archive=sample('archive',progress('archive'),opts),art=archive.ring;artIndex=Math.round(art.q);
     show(archiveHeading,archive.heading.alpha,`translate(-50%,-50%) translateY(${archive.heading.y}svh) scale(${archive.heading.scale})`);light(archiveLetters,archive.heading.lit);
     show(ring,art.alpha);show(archiveBottom,art.alpha);set(ring,'pointerEvents',art.alpha>.1?'auto':'none');
-    artCards.forEach((card,i)=>{const angle=(i-art.q)*Math.PI/4,xx=Math.sin(angle)*w*(w<768?.35:.37),zz=Math.cos(angle)*w*(w<768?.16:.12),yy=-Math.cos(angle)*h*.025;
+    artCards.forEach((card,i)=>{const angle=(i-art.q)*Math.PI/3,xx=Math.sin(angle)*w*(w<768?.35:.37),zz=Math.cos(angle)*w*(w<768?.16:.12),yy=-Math.cos(angle)*h*.025;
       set(card,'transform',`translate3d(calc(-50% + ${xx}px),calc(-50% + ${yy}px),${zz}px) rotateY(${-angle*180/Math.PI}deg)`);show(card,.42+clamp((Math.cos(angle)+1)/2)*.58);card.setAttribute('aria-current',String(i===artIndex));card.tabIndex=i===artIndex&&art.alpha>.1?0:-1;});
     const caption=$('art-caption');if(caption&&root.LK_CONTENT?.artworks[artIndex])caption.textContent=root.LK_CONTENT.artworks[artIndex].title;
     const after=sample('afterhours',progress('afterhours'),opts),gallery=after.gallery;
@@ -350,10 +351,14 @@
     afterCurtains.forEach((half,i)=>set(half,'transform',`translateX(${(i?1:-1)*gallery.aperture*100}%)`));
     show(aperture,1);set(aperture,'clipPath','none');
     const unit=Math.min(w<768?w*1.45:w*.72,h*1.25,1100),camera=after.camera;
-    playWorld?.style.setProperty('--room-unit',unit+'px');
+    // Cards are as tall as the tallest one needs, so recordings are never cropped.
+    if(unit!==roomUnit&&playWorld){
+      roomUnit=unit;playWorld.style.setProperty('--room-unit',unit+'px');playWorld.style.setProperty('--panel-height','auto');
+      panelHeight=Math.max(...panels.map(panel=>panel.offsetHeight));playWorld.style.setProperty('--panel-height',panelHeight+'px');
+    }
     set(room,'transform',`translateZ(${(camera.z-.15)*unit}px) rotateY(${camera.yaw}deg) translateX(${-camera.x*unit}px)`);
     const positions=[[-.65,0,30],[.65,0,-30],[-.30,-.80,0],[.30,-.80,0]];
-    const projections=positions.map(position=>projectCard(camera,position,roomWidth,roomHeight,unit,w<768?650:1000));
+    const projections=positions.map(position=>projectCard(camera,position,roomWidth,roomHeight,unit,w<768?650:1000,panelHeight));
     const depthOrder=projections.map((p,i)=>({depth:p.depth,i})).sort((a,b)=>a.depth-b.depth);
     panels.forEach((panel,i)=>{const projected=projections[i];set(panel,'transform',`matrix3d(${projected.matrix.join(',')})`);set(panel,'visibility',projected.visible?'visible':'hidden');set(panel,'zIndex',depthOrder.findIndex(p=>p.i===i)+1);show(panel,1);});
     let flame=state.flame;

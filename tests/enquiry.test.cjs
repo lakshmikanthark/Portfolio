@@ -69,7 +69,7 @@ test('Correcting invalid input recovers and prepares one encoded draft', async (
   assert.equal(h.drafts.length, 1);
   const url = new URL(h.drafts[0]);
   assert.equal(url.pathname, 'lakshmikanthark20@gmail.com');
-  assert.equal(url.searchParams.get('subject'), 'A project enquiry — AI & automation | LK');
+  assert.equal(url.searchParams.get('subject'), 'A project enquiry: AI & automation | LK');
   assert.match(url.searchParams.get('body'), /Organization \/ website: Example & Co/);
   assert.match(url.searchParams.get('body'), /Explain pricing & scope\?$/);
   assert.equal(h.status.dataset.state, 'draft');
