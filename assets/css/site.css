@@ -460,3 +460,17 @@ html[data-chapter="journey"] .header,html[data-chapter="contact"] .header{backgr
 
 /* Keep the scroll cue clear of the project preview. */
 @media(min-width:768px){#immerse-hint[data-section="work"]{bottom:calc(5svh + env(safe-area-inset-bottom))}}
+/* Fire chapters: full-screen travel on phones too. Keep in step with motion.js. */
+.enhanced .flame-scene{height:calc(100dvh + 150svh)}
+.enhanced .archive{height:calc(100dvh + 540svh*var(--scroll-scale,1) + 48svh)}
+.enhanced .journey{padding-bottom:45svh}
+/* Skills, grouped */
+.skill-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:34px 30px}
+.skill-group h4{font:500 13px/1.4 var(--body);letter-spacing:.02em;color:var(--gold);margin:0 0 13px}
+.skill-group .skill-chip{font-size:12px;padding:9px 12px}
+/* Connect */
+.utilities{background:none;padding:0}
+.utility{min-height:44px;padding:0 18px;gap:10px;border:1px solid #8d7341;border-radius:999px;background:#0b0a08e6;color:#f2e5c9;font-size:13px;letter-spacing:.01em;transition:background .25s,color .25s,border-color .25s}
+.utility svg{width:16px;height:13px;color:var(--gold);transition:color .25s}
+@media(hover:hover){.utility:hover{background:var(--gold);border-color:var(--gold);color:#17120b}.utility:hover svg{color:#17120b}}
+@media(prefers-reduced-motion:reduce){.enhanced .archive{height:auto}.enhanced .journey{padding-bottom:20svh}}

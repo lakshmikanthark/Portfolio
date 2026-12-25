@@ -13,12 +13,14 @@
   preferences.hidden=false;
   function render(){
     const reason=privacyReason();
-    status.textContent=reason?'Analytics is off because your browser sends '+reason+'.':!configured?'Analytics is off in this preview.':choice==='decline'?'Analytics is off by your choice.':tagState==='error'?'Google Analytics could not connect.':active?(tagState==='ready'?'Analytics is enabled in this browser.':'Connecting to Google Analytics…'):'Analytics stays off until you choose.';
-    help.textContent=reason?'This site honours that preference. To allow analytics, change '+reason+' in your browser privacy settings, then reload this page.':!configured?'You can review these preferences here. Google tracking runs only on lakshmikantha.in.':tagState==='error'&&choice!=='decline'?'Your browser, an extension or the network may be blocking the connection. You can try again or keep analytics off.':!saved?'Your browser could not save this choice. It applies only to this page.':'';
+    status.textContent=reason?'Analytics is off because your browser sends '+reason+'.':!configured?'Analytics is off in this preview.':choice==='decline'?'Analytics is off by your choice.':tagState==='error'?'This browser blocked Google Analytics.':active?(tagState==='ready'?'Analytics is enabled in this browser.':'Connecting to Google Analytics…'):'Analytics stays off until you choose.';
+    help.textContent=reason?'This site honours that preference. To allow analytics, change '+reason+' in your browser privacy settings, then reload this page.':!configured?'You can review these preferences here. Google tracking runs only on lakshmikantha.in.':tagState==='error'&&choice!=='decline'?'Private tabs, ad blockers and some networks block it. Nothing is wrong with the site, and it will try again on your next visit.':!saved?'Your browser could not save this choice. It applies only to this page.':'';
     help.hidden=!help.textContent;
+    // The first question needs no status line; it only matters once there is something to report.
+    status.hidden=configured&&!reason&&choice===null;
     allow.disabled=!configured||!!reason||active;
-    allow.textContent=active?(tagState==='ready'?'Analytics allowed':'Connecting…'):tagState==='error'?'Try again':'Allow analytics';
-    decline.textContent=active?'Turn analytics off':'Keep analytics off';
+    allow.textContent=active?(tagState==='ready'?'Analytics allowed':'Connecting…'):tagState==='error'?'Try again':'Yes, count it';
+    decline.textContent=active?'Turn analytics off':'No thanks';
   }
   function closePanel(){panel.hidden=true;focusSource?.focus({preventScroll:true});}
   function openPanel(){
@@ -92,7 +94,7 @@
     if(value==='allow'&&(!configured||privacyReason())){render();return;}
     choice=value;try{localStorage.setItem('lk-analytics-choice',value);saved=true;}catch{saved=false;}
     if(value==='allow')load();else stop();
-    render();
+    render();closePanel();
   }
   document.querySelectorAll('[data-analytics-choice]').forEach(button=>button.addEventListener('click',()=>select(button.dataset.analyticsChoice)));
   preferences.addEventListener('click',openPanel);
