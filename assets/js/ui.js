@@ -1,19 +1,16 @@
-/* Animated favicon - made with ConvertICO.com
-   Plays favicon-frames.png (100 frames of 32 x 32 px, one under the other) in the browser tab.
-   Works in Chrome, Edge, Firefox and Safari. Upload favicon-frames.png and this file to the root of your site. */
+/* Turns the 3D knight in the browser tab: 64 frames of 64 x 64 px, one under the other. */
 (function () {
-    var delays = [70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70, 60, 70, 70];
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var link = document.querySelector('link[rel="icon"][data-animated]');
-    if (!link) { link = document.createElement("link"); link.rel = "icon"; link.type = "image/png"; document.head.appendChild(link); }
-    var img = new Image();
+    if (!link) return;
+    var img = new Image(), frames = 64, size = 64;
     img.onload = function () {
         var c = document.createElement("canvas"), x = c.getContext("2d"), urls = [], i = 0;
-        c.width = c.height = 32;
-        for (var k = 0; k < delays.length; k++) { x.clearRect(0, 0, 32, 32); x.drawImage(img, 0, -32 * k); urls.push(c.toDataURL("image/png")); }
-        (function next() { link.href = urls[i]; var d = delays[i]; i = (i + 1) % urls.length; setTimeout(next, Math.max(60, d)); })();
+        c.width = c.height = size;
+        for (var k = 0; k < frames; k++) { x.clearRect(0, 0, size, size); x.drawImage(img, 0, -size * k); urls.push(c.toDataURL("image/png")); }
+        setInterval(function () { if (!document.hidden) { link.href = urls[i]; i = (i + 1) % frames; } }, 110);
     };
-    img.src = "assets/media/1ffbb57ca140698c.png";
+    img.src = "assets/media/a4d07a8646f6d034.png";
 })();
 
 ;
