@@ -465,7 +465,7 @@ html[data-chapter="journey"] .header,html[data-chapter="contact"] .header{backgr
 .enhanced .archive{height:calc(100dvh + 540svh*var(--scroll-scale,1) + 48svh)}
 .enhanced .journey{padding-bottom:45svh}
 /* Skills, grouped */
-.skill-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:34px 30px}
+.skill-groups{display:grid;gap:30px}
 .skill-group h4{font:500 13px/1.4 var(--body);letter-spacing:.02em;color:var(--gold);margin:0 0 13px}
 .skill-group .skill-chip{font-size:12px;padding:9px 12px}
 /* Connect */
@@ -485,3 +485,10 @@ html[data-chapter="journey"] .header,html[data-chapter="contact"] .header{backgr
 .faceted-floor svg{filter:none}
 html:is([data-chapter="archive-exit"],[data-chapter="afterhours"],[data-chapter="black-pause"],[data-chapter="finale"],[data-chapter="contact"]) .header *{animation-play-state:paused}
 }
+/* Gold edge, glow and sparks are always on. Sparks run only on buttons in view:
+   inactive cards are inert, and running every spark at once would strain phones. */
+.glow-button{border-color:#67512b}
+.glow-button::before,.glow-button::after{opacity:1}
+:is(.service-card,.project-card,.contact-copy):not([inert]) .button-sparks i,html[data-chapter="journey"] .journey .button-sparks i{animation:button-ember 1.9s ease-out infinite;animation-delay:var(--delay)}
+.utility{box-shadow:0 0 22px #dfb05a2e}
+@media(max-width:1023px){.glow-button::after{filter:none;background:radial-gradient(closest-side,#dfb05a3d,transparent)}}
