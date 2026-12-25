@@ -13,10 +13,12 @@
   // Chosen chapter distances live in the stylesheet; only animated chapter
   // travel is shortened on phones. Incoming fire travel is scaled the same way.
   const mobileScrollScale=(width,height=Infinity,coarse=false)=>width<768||(coarse&&width<1024&&height<600)?.55:1;
-  // Red cover and chapter travel use the same mobile scale as the pinned panels.
-  const redCoverScreens=.36,redChapterScreens=.95/.85-redCoverScreens;
-  // Full red and moving fire each receive half of the entire cover/hold/reveal.
-  const redHold=(redCoverScreens+redChapterScreens)/2/redChapterScreens;
+  // Fire travel is measured in full screens on every device, so a phone flick
+  // cannot skip it. The chapter (150svh in the stylesheet) must stay longer than
+  // one screen, or the next chapter scrolls into view before the red covers it.
+  const redCoverScreens=.8,redChapterScreens=1.5,redHold=.35;
+  // Extra archive scroll (48svh in the stylesheet) keeps the posters clear of the fire.
+  const archiveTailScreens=.48;
   function heldIndex(p,count,holdShare=.6){
     p=clamp(p);const hold=holdShare/count,travel=(1-holdShare)/(count-1);
     for(let i=0;i<count-1;i++){
@@ -41,7 +43,10 @@
     const matrix=[width*.5*da+ax,height*.48*da,0,da,
       0,1,0,0,0,0,1,0,
       width*.5*dc+xc-ax*pw/2,height*.48*dc+height*.01-ph/2,0,dc];
-    return {matrix,depth,visible:Math.min(dc,dc+da*pw)>.001};
+    // A focused card is about 1.1x. Fade cards that swing closer than that, or
+    // they balloon past the lens and sweep across the header.
+    const near=Math.min(dc,dc+da*pw),alpha=near>.001?1-fade(1/near,1.18,1.36):0;
+    return {matrix,depth,alpha,visible:alpha>.001};
   }
   // Both boundaries share exactly the same full incoming wipe and retreat.
   function coverFlame(p){
@@ -142,7 +147,7 @@
     if(scene.form<.00001){scene.form=0;scene.alpha=0;scene.surface=0;}
     return out;
   }
-  const timeline={sample,locate,damp,coverFlame,entryFlame,clamp,range,ease,heldIndex,holdStop,projectCard,mobileScrollScale,redCoverScreens,redChapterScreens,redHold};
+  const timeline={sample,locate,damp,coverFlame,entryFlame,clamp,range,ease,heldIndex,holdStop,projectCard,mobileScrollScale,redCoverScreens,redChapterScreens,redHold,archiveTailScreens};
   root.LKTimeline=timeline;
   if(typeof document==='undefined')return;
 
@@ -177,7 +182,7 @@
     const footerVisible=section==='footer'||layout.some(item=>item.id==='footer'&&scrollY+h>item.top);
     immerse.classList.toggle('is-suppressed',dialogOpen||footerVisible);
     const openingReady=section!=='home'||clock-completedClock>=1000;
-    const visible=section!=='journey'&&section!=='contact'&&openingReady&&!dialogOpen&&!footerVisible&&openingDone&&!openingRevealPending&&!reduce.matches
+    const visible=section!=='journey'&&section!=='contact'&&state.phase!=='flame-reveal'&&state.phase!=='contact-pose'&&openingReady&&!dialogOpen&&!footerVisible&&openingDone&&!openingRevealPending&&!reduce.matches
       &&!root.LKSmoothScroll?.scrolling&&time-lastScrollActivity>=1000;
     immerse.classList.toggle('is-visible',visible);
   }
@@ -231,7 +236,8 @@
     measureNeeded=true;w=innerWidth;h=innerHeight;
     root.LKScene?.resize();
   }
-  const progress=id=>{const el=layout.find(item=>item.id===id);return el?clamp((smoothedY-el.top)/Math.max(1,el.height-h)):0;};
+  const travel=item=>Math.max(1,item.height-h-(item.id==='archive'?h*archiveTailScreens:0));
+  const progress=id=>{const el=layout.find(item=>item.id===id);return el?clamp((smoothedY-el.top)/travel(el)):0;};
   function flameFrame(state,time){
     if(!flames||!flamePanel||!flameTopFrame||!flameBottomFrame)return;
     const coverage=clamp(state.coverage);
@@ -284,12 +290,12 @@
   }
   function artStep(delta){
     const index=clamp(artIndex+delta,0,artCards.length-1);if(reduce.matches){artIndex=index;artCards[index]?.scrollIntoView({block:'center',behavior:'instant'});return;}
-    measure();const el=layout.find(s=>s.id==='archive');if(el){const destination=el.top+mix(.39,.87,index/Math.max(1,artCards.length-1))*(el.height-h);if(root.LKSmoothScroll)root.LKSmoothScroll.scrollTo({top:destination,behavior:'smooth'});else root.scrollTo({top:destination,behavior:'smooth'});}
+    measure();const el=layout.find(s=>s.id==='archive');if(el){const destination=el.top+mix(.39,.87,index/Math.max(1,artCards.length-1))*travel(el);if(root.LKSmoothScroll)root.LKSmoothScroll.scrollTo({top:destination,behavior:'smooth'});else root.scrollTo({top:destination,behavior:'smooth'});}
   }
   function goTo(id,behavior='smooth'){
     const el=byId.get(id);if(!el)return;endOpening();
     const stops={introduction:.24,services:holdStop(0,3,.26,.74),work:holdStop(0,4,.40,.94),archive:.39,afterhours:.20},p=reduce.matches?0:(stops[id]||0);
-    const destination=el.offsetTop+p*Math.max(0,el.offsetHeight-innerHeight);if(root.LKSmoothScroll)root.LKSmoothScroll.scrollTo({top:destination,behavior:reduce.matches?'instant':behavior});else root.scrollTo({top:destination,behavior:reduce.matches?'instant':behavior});
+    const destination=el.offsetTop+p*travel({id,height:el.offsetHeight});if(root.LKSmoothScroll)root.LKSmoothScroll.scrollTo({top:destination,behavior:reduce.matches?'instant':behavior});else root.scrollTo({top:destination,behavior:reduce.matches?'instant':behavior});
     if(behavior==='instant'||reduce.matches)smoothedY=scrollY;
   }
   function resetReduced(){
@@ -300,7 +306,7 @@
     for(const el of [...serviceCards,...projectCards,...artCards,...panels]){el.style.opacity='';el.style.transform='';el.inert=false;el.tabIndex=el.matches('.art-piece')?0:el.tabIndex;}
     for(const el of $$('.project-image'))el.style.clipPath='';
     for(const letter of [...introLetters,...workLetters,...archiveLetters])letter.classList.add('lit');
-    if(aperture)aperture.style.clipPath='';set(flames,'opacity','0');reducedApplied=true;
+    if(aperture){aperture.style.clipPath='';aperture.style.display='';}set(flames,'opacity','0');reducedApplied=true;
   }
   function update(time){
     frame=0;if(document.hidden)return;
@@ -350,9 +356,13 @@
     // Split the two opaque title halves; the room behind stays continuous.
     afterCurtains.forEach((half,i)=>set(half,'transform',`translateX(${(i?1:-1)*gallery.aperture*100}%)`));
     show(aperture,1);set(aperture,'clipPath','none');
+    // The 3D room is the heaviest thing on the page. Drop it when it is more than
+    // a screen away, or iPhones run short of graphics memory and flicker the header.
+    const roomAt=layout.find(s=>s.id==='afterhours'),roomNear=!roomAt||smoothedY>roomAt.top-h*2&&smoothedY<roomAt.top+roomAt.height;
+    set(aperture,'display',roomNear?'':'none');
     const unit=Math.min(w<768?w*1.45:w*.72,h*1.25,1100),camera=after.camera;
     // Cards are as tall as the tallest one needs, so recordings are never cropped.
-    if(unit!==roomUnit&&playWorld){
+    if(roomNear&&unit!==roomUnit&&playWorld){
       roomUnit=unit;playWorld.style.setProperty('--room-unit',unit+'px');playWorld.style.setProperty('--panel-height','auto');
       panelHeight=Math.max(...panels.map(panel=>panel.offsetHeight));playWorld.style.setProperty('--panel-height',panelHeight+'px');
     }
@@ -360,15 +370,17 @@
     const positions=[[-.65,0,30],[.65,0,-30],[-.30,-.80,0],[.30,-.80,0]];
     const projections=positions.map(position=>projectCard(camera,position,roomWidth,roomHeight,unit,w<768?650:1000,panelHeight));
     const depthOrder=projections.map((p,i)=>({depth:p.depth,i})).sort((a,b)=>a.depth-b.depth);
-    panels.forEach((panel,i)=>{const projected=projections[i];set(panel,'transform',`matrix3d(${projected.matrix.join(',')})`);set(panel,'visibility',projected.visible?'visible':'hidden');set(panel,'zIndex',depthOrder.findIndex(p=>p.i===i)+1);show(panel,1);});
+    panels.forEach((panel,i)=>{const projected=projections[i];set(panel,'transform',`matrix3d(${projected.matrix.join(',')})`);set(panel,'visibility',projected.visible?'visible':'hidden');set(panel,'zIndex',depthOrder.findIndex(p=>p.i===i)+1);show(panel,projected.alpha);});
     let flame=state.flame;
-    const coverLength=Math.max(1,h*redCoverScreens*mobileScrollScale(w,h,matchMedia('(pointer:coarse)').matches));
+    const coverLength=Math.max(1,h*redCoverScreens);
     for(const id of ['archive-entry','archive-exit']){
       const entry=layout.find(s=>s.id===id);
       if(entry&&smoothedY>=entry.top-coverLength&&smoothedY<entry.top)flame=entryFlame(smoothedY,entry.top,coverLength);
     }
     flameFrame(flame,clock);
     updateImmerse(time,section,{...state,flame});
+    // On phones the contact text fills the corner where Connect sits.
+    set(heroUtilities,'visibility',w<768&&state.phase==='contact-pose'?'hidden':'');
     try{root.LKScene?.render(state.scene,clock);if(root.LKScene)doc.classList.add('scene-ready');}catch{doc.classList.remove('scene-ready');}
     // The loader comes down only AFTER the formation frame and its heading
     // opacity have been applied, avoiding an intermediate settled Knight.

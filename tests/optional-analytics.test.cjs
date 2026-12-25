@@ -183,7 +183,7 @@ test('Events strip arbitrary form fields and private values', () => {
 });
 
 test('Connect opens the public email and measures contact intent', () => {
-  assert.match(read('index.html'), /id="quick-connect" class="utility" href="mailto:lakshmikanthark20@gmail.com"[^>]*>Connect<\/a>/);
+  assert.match(read('index.html'), /id="quick-connect" class="utility" href="mailto:lakshmikanthark20@gmail.com"[^>]*>(?:<svg.*?<\/svg>)?Connect<\/a>/);
   assert.doesNotMatch(read('index.html'), /id="motion-toggle"/);
   const h = analytics({ choice: 'allow' });
   const target = { id: 'quick-connect', matches: selector => selector === 'a[href^="mailto:"]', closest: () => null };
@@ -213,7 +213,7 @@ test('A failed Google download shows recovery and can retry without duplicate co
   const h = analytics(); h.handlers.allow();
   assert.match(h.status.textContent, /Connecting/);
   h.scripts[0].onerror();
-  assert.match(h.status.textContent, /could not connect/);
+  assert.match(h.status.textContent, /blocked Google Analytics/);
   assert.equal(h.context.LKAnalytics.inspect().active, false);
   assert.equal(h.buttons[0].disabled, false);
   h.handlers.allow(); h.scripts[1].onload();
@@ -253,4 +253,26 @@ test('Storage restrictions show a temporary choice without breaking the website'
   const h = analytics({storageDenied:true}); h.handlers.decline();
   assert.match(h.help.textContent, /could not save/);
   assert.equal(h.scripts.length, 0);
+});
+
+test('Either choice closes the popup, and preferences can reopen it', () => {
+  for (const choice of ['allow', 'decline']) {
+    const h = analytics();
+    assert.equal(h.panel.hidden, false);
+    assert.equal(h.status.hidden, true);
+    h.handlers[choice]();
+    assert.equal(h.panel.hidden, true);
+    h.handlers.preferences();
+    assert.equal(h.panel.hidden, false);
+    assert.equal(h.status.hidden, false);
+  }
+});
+
+test('Fire chapters are longer than one screen and match the stylesheet', () => {
+  const context = {};
+  vm.runInNewContext(read('assets/js/motion.js'), context);
+  const { redChapterScreens, archiveTailScreens } = context.LKTimeline, css = read('assets/css/site.css');
+  assert.ok(redChapterScreens > 1, 'A shorter chapter shows the next section before the red covers it');
+  assert.ok(css.includes(`.flame-scene{height:calc(100dvh + ${redChapterScreens * 100}svh)}`));
+  assert.ok(css.includes(`+ ${archiveTailScreens * 100}svh)}`));
 });
