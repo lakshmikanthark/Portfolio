@@ -477,7 +477,8 @@ precision highp float;in vec3 v_color;in float v_alpha,v_blur;out vec4 outColor;
         const px=surface[o],py=surface[o+1]-1.45,pz=surface[o+2],xx=px*co+pz*si,zz=-px*si+pz*co,k=focal*modelScale/(7.8+zz*modelScale);
         normalZ=-surface[o+3]*si+surface[o+5]*co;tx=width*x-xx*k;ty=height*y+(-py+.05/modelScale)*k;light=surface[o+7];iris=Math.hypot((Math.abs(px)-.35)/.09,(py-.87)/.065)<1.3&&pz<-.05;
       }else{
-        const points=shape==='eye'?eyePoints:facePoints,px=points[q],py=points[q+1];tx=width*x+px*rasterScale*Math.max(.4,Math.cos(rotation*.32));ty=height*y+(-py+px*Math.sin(rotation*.32)*.12)*rasterScale;light=Math.abs(points[q+2]);
+        // The eye uses the same iris anchor and growth as the GPU version.
+        const points=shape==='eye'?eyePoints:facePoints,grow=shape==='eye'?2**(state.zoom*3.1):1,px=points[q]+(shape==='eye'?.3535:0),py=points[q+1]-(shape==='eye'?.2595:0);tx=width*x+px*rasterScale*grow*Math.max(.4,Math.cos(rotation*.32));ty=height*y+(-py+px*Math.sin(rotation*.32)*.12)*rasterScale*grow;light=Math.abs(points[q+2]);
         iris=shape==='eye'?points[q+2]<0:Math.hypot((Math.abs(px)-.29)/.055,(py-.16)/.038)<1.3;
       }
       const direction=shape==='knight'?clamp((surface[o+2]+1.1)/2.2):clamp(.5+tx/width*.3+seed*.2);
@@ -485,14 +486,15 @@ precision highp float;in vec3 v_color;in float v_alpha,v_blur;out vec4 outColor;
       const sx=width*x+Math.cos(angle)*width*radius,sy=height*y+Math.sin(angle*.83)*height*radius*1.15;
       const phase=tx*.006+ty*.004-t*.65+seed*1.9,drift=.45+flight*movement[i*2+1]+Math.sin(state.brandMorph*Math.PI)*(22+seed*14);
       const dx=(-Math.sin(phase)+.35*Math.cos(phase*.73+t*.45))*drift,dy=(Math.cos(phase)+.35*Math.sin(phase*.81-t*.37))*drift;
-      const px=sx*flight+tx*formed+dx+Math.sin(t*.91+seed*93)*(.3+flight*2.5),py=sy*flight+ty*formed+dy+Math.cos(t*.77+seed*71)*(.3+flight*2.5);
+      let px=sx*flight+tx*formed+dx+Math.sin(t*.91+seed*93)*(.3+flight*2.5),py=sy*flight+ty*formed+dy+Math.cos(t*.77+seed*71)*(.3+flight*2.5),near=1;
+      if(shape==='eye'&&state.burst>0){near=1-state.burst*(1.06+hash(seed*51+4)*1.5);if(near<.06)continue;px=width*x+(px-width*x)/near;py=height*y+(py-height*y)/near;}
       const wave=.82+.18*Math.sin(t*1.4+tx*.007+ty*.005+seed*51),glint=Math.pow(Math.max(0,Math.sin(t*(1.5+seed*.6)+seed*733)),14)*state.shimmer;
       const material=shape==='knight'?.75+Math.sqrt(light)*.25:.82+Math.sqrt(light)*.18,facing=shape==='knight'?1-smooth((normalZ+.1)/.8)*.35:1;
       let a=alpha*smooth(form/.80)*(.65+.35*wave)*material*facing*Math.sqrt(1-state.surface)*(1+glint*.75);if(state.redEye&&iris)a*=1.4;
       if(shape==='eye')a*=(.2+.75*Math.pow(light,.65))*smooth(light/.10);
       if(shape==='gaze'){const limit=Math.min(.5,height*.19/(Math.min(width*1.18,height*2.2)*state.scale*.465));a*=.8*(1+state.shine*.4)*(1-smooth((Math.abs(gazePoints[q+1])-limit*.70)/(limit*.30))*(1-state.brandMorph));}
       const red=shape==='gaze'?state.redEye&&iris&&seed<1-smooth(state.brandMorph/.6):((shape!=='eye'&&i%20===0)||state.redEye&&iris),size=(seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1)+glint*.62+(iris?.20:0)+(shape==='gaze'?.4+state.shine*.2:0);
-      const grainScale=shape==='gaze'?clamp(width/700,1,1.8):shape==='eye'?.66*clamp(Math.min(width*.42,height*.5)*state.scale/225,.95,1.9):1;
+      const grainScale=shape==='gaze'?clamp(width/700,1,1.8):shape==='eye'?.66*clamp(Math.min(width*.42,height*.5)*state.scale/225,.95,1.9)*(1+state.zoom*1.5)*Math.min(1/near,2.2):1;
       if(px<-4||px>width+4||py<-4||py>height+4||a<.025)continue;
       const color=red?3:glint>.65?4:light>.55?2:light>.18?1:0,bucket=color*4+Math.min(3,Math.floor(clamp(a)*4));
       const j=i*4;rectangles[j]=px;rectangles[j+1]=py;rectangles[j+2]=size*grainScale;rectangles[j+3]=size*grainScale;next[i]=heads[bucket];heads[bucket]=i;
