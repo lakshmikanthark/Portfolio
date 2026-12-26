@@ -74,8 +74,7 @@
       out.phase=p<.22?'entering':p<.79?'reading':'leaving';
     }else if(section==='eye'){
       scene.shape='eye';scene.form=fade(p,.02,.32)*(1-fade(p,.64,.97));scene.alpha=1;
-      scene.solid=false;scene.surface=0;scene.scale=mobile?.84:1.18;scene.y=mobile?.42:.5;scene.redEye=true;scene.shimmer=1.65;
-      const words=fade(p,.27,.36);out.heading={alpha:words*(1-fade(p,.60,.68)),y:(1-words)*3};
+      scene.solid=false;scene.surface=0;scene.scale=mobile?.84:1.18;scene.redEye=true;scene.shimmer=2;
       scene.rotation=mix(-.12,.6,fade(p,.64,.97))+idle;
       out.phase=p<.32?'forming':p<.64?'particle-hold':p<.97?'dispersing':'black';
     }else if(section==='services'){
@@ -157,7 +156,7 @@
   const ids=['home','introduction','eye','services','work','journey','archive-entry','archive','archive-exit','afterhours','black-pause','finale','contact','footer'];
   const sections=ids.map($).filter(Boolean),byId=new Map(sections.map(el=>[el.id,el]));
   const opening=$('opening'),flames=$('flames'),flamePanel=$('.flame-red-panel'),flameTopFrame=$('.flame-edge-frame-top'),flameBottomFrame=$('.flame-edge-frame-bottom');
-  const hero=$('hero-title'),heroHeader=$('.header'),heroUtilities=$('.utilities'),intro=$('intro-heading'),eyeWords=$('.eye-words'),workHeading=$('.work-heading'),workTitle=$('work-heading'),projectWindow=$('.project-window');
+  const hero=$('hero-title'),heroHeader=$('.header'),heroUtilities=$('.utilities'),intro=$('intro-heading'),workHeading=$('.work-heading'),workTitle=$('work-heading'),projectWindow=$('.project-window');
   const serviceWindow=$('.services-window'),serviceTrack=$('services-track'),serviceCards=$$('.service-card'),projectTrack=$('project-track'),projectCards=$$('.project-card');
   const archiveHeading=$('archive-heading'),ring=$('.ring-stage'),artCards=$$('.art-piece'),archiveBottom=$('.archive-bottom');
   const contactCopy=$('.contact-copy'),contactComposition=$('.contact-composition');
@@ -336,7 +335,6 @@
     show(heroHeader,section==='home'?fade(opts.age,3920,5000):1);
     show(heroUtilities,section==='home'?fade(opts.age,4100,5000):1);
     show(intro,introduction.heading.alpha,`translateY(${introduction.heading.y}svh)`);light(introLetters,introduction.heading.lit);
-    const eye=sample('eye',progress('eye'),opts);show(eyeWords,eye.heading.alpha,`translate(-50%,${eye.heading.y}svh)`);
     const services=sample('services',progress('services'),opts),svc=services.cards;
     show(serviceWindow,svc.alpha,`translateX(${svc.enter*18}vw)`);set(serviceWindow,'pointerEvents',svc.alpha>.1?'auto':'none');
     set(serviceTrack,'transform',`translateX(${-svc.q*serviceStep}px)`);
