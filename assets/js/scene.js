@@ -374,14 +374,19 @@ root.Knight3D={createScene,choreography,renderSize};
     const vs=`#version 300 es
 precision highp float;
 layout(location=0)in vec3 a_position;layout(location=1)in vec3 a_normal;layout(location=2)in vec2 a_meta;layout(location=3)in vec3 a_eye;layout(location=4)in vec3 a_face;layout(location=5)in vec3 a_gaze;layout(location=6)in vec2 a_brand;
-uniform vec2 u_viewport,u_center;uniform float u_form,u_surface,u_alpha,u_scale,u_rotation,u_time,u_dpr,u_shape,u_shimmer,u_redEye,u_brandMorph,u_shine,u_brandAspect;
-out vec3 v_color;out float v_alpha;
+uniform vec2 u_viewport,u_center;uniform float u_form,u_surface,u_alpha,u_scale,u_rotation,u_time,u_dpr,u_shape,u_shimmer,u_redEye,u_brandMorph,u_shine,u_brandAspect,u_zoom,u_burst;
+out vec3 v_color;out float v_alpha,v_blur;
 float sat(float v){return clamp(v,0.,1.);}float ss(float v){v=sat(v);return v*v*(3.-2.*v);}float h(float v){return fract(sin(v*127.1+311.7)*43758.5453);}
 void main(){
+ bool eye=u_shape>.5&&u_shape<1.5;float near=1.;v_blur=0.;
  float seed=a_meta.x,t=u_time,co=cos(u_rotation),si=sin(u_rotation),light=a_meta.y;vec2 target;float nz=-1.,iris=0.;
  if(u_shape>2.5){float breath=1.+sin(t*.85)*.008;float gw=min(u_viewport.x*1.18,u_viewport.y*2.2)*u_scale;float gh=gw*.465;float bw=min(u_viewport.x*.70,u_viewport.y*.65);vec2 gaze=u_center*u_viewport+vec2(a_gaze.x*gw,-a_gaze.y*gh)*breath;vec2 brand=u_center*u_viewport+vec2(a_brand.x*bw,-a_brand.y*bw/u_brandAspect);target=mix(gaze,brand,u_brandMorph);light=a_gaze.z;iris=1.-step(1.,length(vec2((abs(a_gaze.x)-.29-(a_gaze.y+.115)*.20)/.028,(a_gaze.y+.115)/.075)));}
  else if(u_shape<.5){vec3 p=a_position-vec3(0.,1.45,0.);float xx=p.x*co+p.z*si,zz=-p.x*si+p.z*co;float k=u_viewport.y/(2.*tan(radians(17.)))*u_scale*1.1/(7.8+zz*u_scale*1.1);target=u_center*u_viewport+vec2(-xx,-p.y+.05/(u_scale*1.1))*k;nz=-a_normal.x*si+a_normal.z*co;iris=step(length(vec2((abs(p.x)-.35)/.09,(p.y-.87)/.065)),1.3)*step(p.z,-.05);}
- else{vec3 p=u_shape<1.5?a_eye:a_face;float k=u_shape<1.5?min(u_viewport.x*.42,u_viewport.y*.50):min(u_viewport.x*.72,u_viewport.y*.72);k*=u_scale;target=u_center*u_viewport+vec2(p.x*max(.4,cos(u_rotation*.32)),-p.y+p.x*sin(u_rotation*.32)*.12)*k;light=abs(p.z);iris=u_shape<1.5?1.-step(0.,p.z):1.-step(1.3,length(vec2((abs(p.x)-.29)/.055,(p.y-.16)/.038)));}
+ else{vec3 p=u_shape<1.5?a_eye:a_face;float k=u_shape<1.5?min(u_viewport.x*.42,u_viewport.y*.50):min(u_viewport.x*.72,u_viewport.y*.72);k*=u_scale;float tc=max(.4,cos(u_rotation*.32)),ts=sin(u_rotation*.32)*.12;vec2 q=vec2(p.x*tc,-p.y+p.x*ts);
+  // Zoom keeps the iris (-.3535,.2595 on the artwork) at the scene position while everything grows around it.
+  if(eye)q=(q-vec2(-.3535*tc,-.2595-.3535*ts))*exp2(u_zoom*3.1);
+  target=u_center*u_viewport+q*k;light=abs(p.z);iris=u_shape<1.5?1.-step(0.,p.z):1.-step(1.3,length(vec2((abs(p.x)-.29)/.055,(p.y-.16)/.038)));
+}
  float direction=u_shape<.5?sat((a_position.z+1.1)/2.2):sat(.5+target.x/u_viewport.x*.3+seed*.2);float formed=u_shape>2.5?1.:ss((u_form-direction*.17-seed*.075)/.755),flight=1.-formed;
  float a=seed*6.283185+t*(.10+seed*.045)+flight*3.5,r=.22+h(seed*791.+9.)*.48;
  vec2 origin=u_center*u_viewport+vec2(cos(a)*u_viewport.x*r,sin(a*.83)*u_viewport.y*r*1.15);
@@ -389,6 +394,8 @@ void main(){
  vec2 curl=vec2(-sin(phase)+.35*cos(phase*.73+t*.45),cos(phase)+.35*sin(phase*.81-t*.37));
  float drift=.45+flight*(26.+h(seed*83.+13.)*22.)+sin(u_brandMorph*3.14159265)*(22.+seed*14.);vec2 micro=vec2(sin(t*.91+seed*93.),cos(t*.77+seed*71.));
  vec2 position=mix(origin,target,formed)+curl*drift+micro*(.3+flight*2.5);
+ if(eye&&u_burst>0.){float z=1.-u_burst*(1.06+h(seed*51.+4.)*1.5);vec2 c=u_center*u_viewport,rel=position-c;float ang=seed*6.283185*7.;
+  rel+=vec2(cos(ang),sin(ang))*u_burst*(30.+h(seed*13.)*120.);near=max(z,.03);position=c+rel/near;v_blur=1.-smoothstep(.16,.80,z);v_blur*=step(h(seed*77.+6.),.22);if(z<.03)near=0.;}
  float wave=.82+.18*sin(t*1.4+target.x*.007+target.y*.005+seed*51.);float glint=pow(max(0.,sin(t*(1.5+seed*.6)+seed*733.)),14.)*u_shimmer;
  float red=(u_shape>2.5||(u_shape>.5&&u_shape<1.5))?0.:(mod(float(gl_VertexID),20.)<.5?1.:0.);if(u_redEye>.5)red=max(red,iris*(u_shape>2.5?1.-step(1.-ss(u_brandMorph/.6),seed):1.));
  vec3 gold=mix(vec3(.76,.46,.13),vec3(1.,.85,.45),sqrt(sat(light)));v_color=mix(gold,vec3(1.,.12,.19),red);v_color=mix(v_color,vec3(1.,.96,.76),glint*.45*(1.-red));
@@ -397,11 +404,15 @@ void main(){
  float material=u_shape<.5?.75+sqrt(sat(light))*.25:.82+sqrt(sat(light))*.18;float facing=u_shape<.5?mix(1.,.65,ss((nz+.1)/.8)):1.;
  v_alpha=u_alpha*ss(u_form/.80)*(.65+.35*wave)*material*facing*sqrt(max(0.,1.-u_surface))*(1.+glint*.75);if(u_redEye>.5&&iris>.5)v_alpha*=1.4;
  if(u_shape>.5&&u_shape<1.5)v_alpha*=(.2+.75*pow(sat(light),.65))*smoothstep(0.,.10,sat(light));
+ if(eye&&u_burst>0.)v_alpha*=smoothstep(.03,.14,near)*mix(1.,.34,v_blur);
+ // Close up, grains dim behind the name and the scroll cue so both stay readable.
+ if(eye&&u_zoom>0.){vec2 nameAt=u_viewport.x<768.?vec2(120.,30.):vec2(270.,42.),cueAt=vec2(.5,.885)*u_viewport,menuAt=vec2(u_viewport.x-(u_viewport.x<768.?66.:u_viewport.x*.055+42.),nameAt.y);
+  float clear=min(smoothstep(.75,1.35,length((position-nameAt)/vec2(u_viewport.x<768.?125.:235.,34.))),smoothstep(.7,1.4,length((position-cueAt)/vec2(85.,34.))));clear=min(clear,smoothstep(.75,1.4,length((position-menuAt)/vec2(68.,30.))));v_alpha*=mix(1.,mix(.12,1.,clear),ss(u_zoom*4.));}
  if(u_shape>2.5){float limit=min(.5,u_viewport.y*.19/(min(u_viewport.x*1.18,u_viewport.y*2.2)*u_scale*.465));v_alpha*=.8*(1.+u_shine*.4)*(1.-smoothstep(limit*.70,limit,abs(a_gaze.y))*(1.-u_brandMorph));}
- float size=seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1;size+=glint*.62+iris*.20;if(u_shape>2.5)size=(size+.4+u_shine*.2)*clamp(u_viewport.x/700.,1.,1.8);gl_PointSize=(u_shape>.5&&u_shape<1.5)?max(.7,size*.66*clamp(min(u_viewport.x*.42,u_viewport.y*.5)*u_scale/225.,.95,1.9)*u_dpr):max(1.2,size*u_dpr);gl_Position=vec4(position/u_viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+ float size=seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1;size+=glint*.62+iris*.20;if(u_shape>2.5)size=(size+.4+u_shine*.2)*clamp(u_viewport.x/700.,1.,1.8);gl_PointSize=(u_shape>.5&&u_shape<1.5)?max(.7,size*.66*clamp(min(u_viewport.x*.42,u_viewport.y*.5)*u_scale/225.,.95,1.9)*(1.+u_zoom*1.5)*(near>0.?min(1./near,mix(2.2,20.,v_blur)):0.)*u_dpr):max(1.2,size*u_dpr);gl_Position=vec4(position/u_viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`;
     const fs=`#version 300 es
-precision highp float;in vec3 v_color;in float v_alpha;out vec4 outColor;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float edge=1.-smoothstep(.40,1.,d);float alpha=min(1.,v_alpha)*edge;outColor=vec4(v_color*alpha,alpha);}`;
+precision highp float;in vec3 v_color;in float v_alpha,v_blur;out vec4 outColor;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float edge=1.-smoothstep(mix(.40,.0,v_blur),1.,d);float alpha=min(1.,v_alpha)*edge;outColor=vec4(v_color*alpha,alpha);}`;
     const compile=(type,text)=>{const s=gl.createShader(type);gl.shaderSource(s,text);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(s);gl.deleteShader(s);throw new Error(message||'Particle shader compilation failed');}return s;};
     try{
       program=gl.createProgram();const v=compile(gl.VERTEX_SHADER,vs);ownedShaders.push(v);const f=compile(gl.FRAGMENT_SHADER,fs);ownedShaders.push(f);gl.attachShader(program,v);gl.attachShader(program,f);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'Particle link failed');
@@ -409,14 +420,14 @@ precision highp float;in vec3 v_color;in float v_alpha;out vec4 outColor;void ma
       for(const[location,size,offset]of[[0,3,0],[1,3,3],[2,2,6],[3,3,8],[4,3,11],[5,3,14],[6,2,17]]){gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,size,gl.FLOAT,false,76,offset*4);}
       gl.bindVertexArray(null);particleCanvas.parentNode.insertBefore(canvas,particleCanvas);
     }catch(error){remember(new Error('GPU particles unavailable: '+error.message));try{gl.deleteProgram(program);gl.deleteBuffer(buffer);gl.deleteVertexArray(vao);}catch{}return null;}finally{for(const shader of ownedShaders)gl.deleteShader(shader);}
-    const u=Object.fromEntries(['viewport','center','form','surface','alpha','scale','rotation','time','dpr','shape','shimmer','redEye','brandMorph','shine','brandAspect'].map(name=>[name,gl.getUniformLocation(program,'u_'+name)]));
+    const u=Object.fromEntries(['viewport','center','form','surface','alpha','scale','rotation','time','dpr','shape','shimmer','redEye','brandMorph','shine','brandAspect','zoom','burst'].map(name=>[name,gl.getUniformLocation(program,'u_'+name)]));
     function upload(){if(!available)return;const data=new Float32Array(gpuBudget*19);for(let i=0;i<gpuBudget;i++){data.set(surface.subarray(i*8,i*8+8),i*19);data.set(eyePoints.subarray(i*3,i*3+3),i*19+8);data.set(facePoints.subarray(i*3,i*3+3),i*19+11);data.set(gazePoints.subarray(i*3,i*3+3),i*19+14);data.set(brandPoints.subarray(i*2,i*2+2),i*19+17);}gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);}
     function clear(){if(!available)return;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
     function draw(state,t){
       if(!available)return false;
       clear();if(state.alpha<=.001||state.form<=.0001||state.surface>=1)return true;
       gl.useProgram(program);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.uniform2f(u.viewport,width,height);gl.uniform2f(u.center,state.x,state.y);
-      for(const name of ['form','surface','alpha','scale','rotation','shimmer','brandMorph','shine'])gl.uniform1f(u[name],state[name]);
+      for(const name of ['form','surface','alpha','scale','rotation','shimmer','brandMorph','shine','zoom','burst'])gl.uniform1f(u[name],state[name]);
       gl.uniform1f(u.time,t);gl.uniform1f(u.dpr,dpr);gl.uniform1f(u.shape,state.shape==='knight'?0:state.shape==='eye'?1:state.shape==='gaze'?3:2);gl.uniform1f(u.redEye,state.redEye?1:0);gl.uniform1f(u.brandAspect,brandAspect);
       gl.bindVertexArray(vao);gl.drawArrays(gl.POINTS,0,gpuBudget);gl.bindVertexArray(null);return true;
     }
@@ -507,7 +518,7 @@ precision highp float;in vec3 v_color;in float v_alpha;out vec4 outColor;void ma
   }
   function render(input={},milliseconds=0){
     const form=clamp(finite(input.form,0)),solid=input.solid!==false;
-    const state={shape:['knight','eye','face','gaze'].includes(input.shape)?input.shape:'knight',form,surface:solid?clamp(finite(input.surface,smooth((form-.94)/.06)))*smooth((form-.92)/.08):0,alpha:clamp(finite(input.alpha,0)),x:finite(input.x,.5),y:finite(input.y,.5),scale:clamp(finite(input.scale,1),.05,4),rotation:finite(input.rotation,-.38),solid,redEye:!!input.redEye,shimmer:clamp(finite(input.shimmer,1),0,2),brandMorph:clamp(finite(input.brandMorph,0)),shine:clamp(finite(input.shine,0))};
+    const state={shape:['knight','eye','face','gaze'].includes(input.shape)?input.shape:'knight',form,surface:solid?clamp(finite(input.surface,smooth((form-.94)/.06)))*smooth((form-.92)/.08):0,alpha:clamp(finite(input.alpha,0)),x:finite(input.x,.5),y:finite(input.y,.5),scale:clamp(finite(input.scale,1),.05,4),rotation:finite(input.rotation,-.38),solid,redEye:!!input.redEye,shimmer:clamp(finite(input.shimmer,1),0,2),brandMorph:clamp(finite(input.brandMorph,0)),shine:clamp(finite(input.shine,0)),zoom:clamp(finite(input.zoom,0)),burst:clamp(finite(input.burst,0))};
     if(state.shape!=='knight')state.surface=0;
     const changed=Object.keys(state).some(key=>state[key]!==last[key]),time=finite(milliseconds,0),t=time*.001;
     drawNav(t);if(!changed&&time-lastDraw<15&&time>=lastDraw)return;
