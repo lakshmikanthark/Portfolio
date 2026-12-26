@@ -393,7 +393,7 @@ void main(){
  float red=(u_shape>2.5||(u_shape>.5&&u_shape<1.5))?0.:(mod(float(gl_VertexID),20.)<.5?1.:0.);if(u_redEye>.5)red=max(red,iris*(u_shape>2.5?1.-step(1.-ss(u_brandMorph/.6),seed):1.));
  vec3 gold=mix(vec3(.76,.46,.13),vec3(1.,.85,.45),sqrt(sat(light)));v_color=mix(gold,vec3(1.,.12,.19),red);v_color=mix(v_color,vec3(1.,.96,.76),glint*.45*(1.-red));
  if(u_shape>2.5){v_color=mix(vec3(.66,.32,.065),vec3(1.,.83,.42),pow(sat(light),.65))*(1.3+u_shine*.3);v_color+=vec3(1.,.79,.36)*glint*(.2+u_shine*.7);v_color=mix(v_color,vec3(1.,.012,.024)*(1.15+glint*.25),red);}
- if(u_shape>.5&&u_shape<1.5){v_color=mix(vec3(.66,.32,.065),vec3(1.,.83,.42),pow(sat(light),.65))*1.3+vec3(1.,.79,.36)*glint*.5;v_color=mix(v_color,vec3(1.,.015,.035)*(1.+glint*.5),red);}
+ if(u_shape>.5&&u_shape<1.5){v_color=mix(vec3(.66,.32,.065),vec3(1.,.83,.42),pow(sat(light),.65))*1.3+vec3(1.,.79,.36)*glint*.85;v_color=mix(v_color,vec3(1.,.015,.035)*(1.+glint*.5),red);}
  float material=u_shape<.5?.75+sqrt(sat(light))*.25:.82+sqrt(sat(light))*.18;float facing=u_shape<.5?mix(1.,.65,ss((nz+.1)/.8)):1.;
  v_alpha=u_alpha*ss(u_form/.80)*(.65+.35*wave)*material*facing*sqrt(max(0.,1.-u_surface))*(1.+glint*.75);if(u_redEye>.5&&iris>.5)v_alpha*=1.4;
  if(u_shape>.5&&u_shape<1.5)v_alpha*=(.2+.75*pow(sat(light),.65))*smoothstep(0.,.10,sat(light));

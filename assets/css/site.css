@@ -91,12 +91,6 @@ img{display:block;max-width:100%}
 .enhanced .intro-letter{opacity:.16}
 .intro-letter.lit{opacity:1}
 .interlude{--length:480svh}
-/* Words sit in the dark cheek of the particle knight; --eye-k is the scale scene.js draws it at. */
-.eye-words{--eye-k:calc(min(42vw,50svh)*1.18);position:absolute;z-index:4;left:calc(50% + var(--eye-k)*.035);top:calc(50% - var(--eye-k)*.27);width:calc(var(--eye-k)*.5);transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0}
-.eye-words h2{font:600 calc(var(--eye-k)*.15)/.9 var(--display)}
-.eye-words em{display:block;font-size:1.2em;padding:.06em .1em .1em}
-.eye-words p{font-size:clamp(14px,calc(var(--eye-k)*.03),18px);line-height:1.45;margin-top:.5em;color:#d8d2c6}
-@media(max-width:767px){.eye-words{--eye-k:calc(min(42vw,50svh)*.84);top:calc(42% + var(--eye-k)*.80 + 10px);width:88%;left:50%}.eye-words h2{font-size:52px}.eye-words p{font-size:16px}}
 .services{--length:760svh}
 .services-window{position:absolute;left:50%;right:0;top:24%;height:62%;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);will-change:opacity,transform}
 .services-track{height:100%;display:flex;width:300%;will-change:transform}
