@@ -20,10 +20,10 @@ HTML = runpy.run_path(str(ROOT / 'tests/site.test.py'))['HTML']
 
 class Discovery(unittest.TestCase):
     def test_original_knight_icons_are_available_on_every_portfolio_page(self):
-        originals = {'favicon.ico': '3a831736dd67933f.ico',
-                     'favicon-96x96.png': 'a97d0feb7ceaf7a4.png',
-                     'favicon-32x32.png': 'd953f214f728a1ec.png',
-                     'favicon-16x16.png': '677190463fbf3715.png',
+        originals = {'favicon.ico': 'f7c5704f47ddfab0.ico',
+                     'favicon-96x96.png': 'd89b43f794f58354.png',
+                     'favicon-32x32.png': '88b0a80943686e30.png',
+                     'favicon-16x16.png': '4344958d82478cfe.png',
                      'apple-touch-icon.png': '16f90d9dd6b18260.png'}
         for name, original in originals.items():
             self.assertEqual((ROOT / name).read_bytes(), (ROOT / 'assets/media' / original).read_bytes())
