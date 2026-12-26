@@ -73,10 +73,16 @@
       out.heading={alpha:enter*(1-exit),y:(1-enter)*14-exit*9,scale:1,lit:range(p,.10,.66)};
       out.phase=p<.22?'entering':p<.79?'reading':'leaving';
     }else if(section==='eye'){
-      scene.shape='eye';scene.form=fade(p,.02,.32)*(1-fade(p,.64,.97));scene.alpha=1;
-      scene.solid=false;scene.surface=0;scene.scale=mobile?1.06:1.18;scene.redEye=true;scene.shimmer=1.65;
-      scene.rotation=mix(-.12,.6,fade(p,.64,.97))+idle;
-      out.phase=p<.32?'forming':p<.64?'particle-hold':p<.97?'dispersing':'black';
+      // Open on a close-up that runs past every edge, then push into the iris and
+      // scatter the grains past the viewer. The share of artwork width shown and
+      // the eye's place both follow the screen shape.
+      const shape=w/h,share=clamp(.30+(shape-.5)*.25,.28,.56),wide=clamp((shape-.6)/.7),fit=Math.min(w*.98,h*.86)/2,push=fade(p,.40,.74);
+      scene.shape='eye';scene.solid=false;scene.surface=0;scene.redEye=true;scene.shimmer=2;
+      scene.scale=fit/Math.min(w*.42,h*.5);scene.rotation=-.12+idle;
+      scene.form=fade(p,.02,.28);scene.alpha=1-fade(p,.94,.97);
+      scene.zoom=mix(Math.log2(w/(share*2.58*fit))/3.1,1,push);scene.x=mix(mix(.46,.36,wide),.5,push);scene.y=mix(mix(.42,.45,wide),.5,push);
+      scene.burst=clamp((p-.60)/.36)**1.5;
+      out.phase=p<.28?'forming':p<.40?'particle-hold':p<.60?'zooming':p<.97?'dispersing':'black';
     }else if(section==='services'){
       const move=fade(p,.15,.23),center=fade(p,.77,.83),left=mobile?.18:.245;
       scene.form=fade(p,.005,.10)*(1-fade(p,.90,.985));scene.surface=fade(p,.11,.15)*(1-fade(p,.83,.88));scene.alpha=1;

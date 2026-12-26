@@ -85,7 +85,7 @@
       ?await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
       :JSON.parse(new TextDecoder().decode(data));
     advance('mesh');
-    await load('assets/js/scene.js?v=20261031-scroll-restored');if(fallback)return;
+    await load('assets/js/scene.js?v=eye-20261226');if(fallback)return;
     advance('renderer');
     if(!window.LKScene?.whenReady)throw Error('Scene initialization unavailable');
     await window.LKScene.whenReady;advance('textures');
@@ -94,7 +94,7 @@
     const fonts=document.fonts?.load?Promise.all(['400 16px "DM Sans"','500 80px Teko','400 40px Ruthie'].map(font=>document.fonts.load(font))):Promise.resolve();
     await Promise.all([fonts.then(()=>advance('fonts')),reduced?Promise.resolve():prepareScene()]);
     if(fallback)return;
-    await load('assets/js/motion.js?v=knight-20261225');if(fallback)return;advance('motion');
+    await load('assets/js/motion.js?v=eye-20261226');if(fallback)return;advance('motion');
     await load('assets/js/videos.js');if(fallback)return;advance('previews');
     state.ready=true;state.state='ready';clearTimeout(rescue);syncProgress();
   }
