@@ -77,7 +77,11 @@
       scene.solid=false;scene.surface=0;// Fit the whole head inside the screen, whichever side is shorter.
       scene.scale=Math.min(w*.98,h*.86)/(2*Math.min(w*.42,h*.5));scene.redEye=true;scene.shimmer=2;
       scene.rotation=mix(-.12,.6,fade(p,.64,.97))+idle;
-      out.phase=p<.32?'forming':p<.64?'particle-hold':p<.97?'dispersing':'black';
+      if(root.LKEyeMode==='fill'){scene.fill=1;out.phase=p<.32?'forming':p<.64?'particle-hold':p<.97?'dispersing':'black';}
+      else{
+        scene.form=fade(p,.02,.26);scene.rotation=-.12+idle;scene.zoom=fade(p,.32,.72);scene.burst=clamp((p-.60)/.36)**1.5;scene.alpha=1-fade(p,.94,.97);
+        out.phase=p<.26?'forming':p<.32?'particle-hold':p<.60?'zooming':p<.97?'dispersing':'black';
+      }
     }else if(section==='services'){
       const move=fade(p,.15,.23),center=fade(p,.77,.83),left=mobile?.18:.245;
       scene.form=fade(p,.005,.10)*(1-fade(p,.90,.985));scene.surface=fade(p,.11,.15)*(1-fade(p,.83,.88));scene.alpha=1;
