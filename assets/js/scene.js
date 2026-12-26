@@ -311,30 +311,29 @@ root.Knight3D={createScene,choreography,renderSize};
   }
   // Both views use the original ornate Knight, with enough brow/bridge to
   // retain its horse identity. Signed luminance marks the actual eye recess.
+  // Inner edge of the gold socket, traced on the artwork so the red never covers the rim.
+  const eyeSocket=[[0.3179,0.2282],[0.3219,0.2251],[0.3288,0.2217],[0.3363,0.2185],[0.3441,0.2162],[0.3522,0.2149],[0.3598,0.2146],[0.3645,0.2149],[0.3638,0.2175],[0.3617,0.2212],[0.3587,0.2248],[0.3545,0.2282],[0.3490,0.2312],[0.3422,0.2344],[0.3362,0.2367],[0.3309,0.2375],[0.3262,0.2369],[0.3240,0.2352],[0.3232,0.2330],[0.3212,0.2306]];
+  const inSocket=(u,v)=>{let inside=false;for(let i=0,j=eyeSocket.length-1;i<eyeSocket.length;j=i++){const[a,b]=eyeSocket[i],[c,d]=eyeSocket[j];if((b>v)!==(d>v)&&u<(c-a)*(v-b)/(d-b)+a)inside=!inside;}return inside;};
   function setEyeView(view){
     eyeView=view==='eye'?'eye':'detailed';
     if(!eyeSource)return eyeView;
     const map=eyeSource,rect=eyeView==='eye'?[.20,.14,.51,.32]:[.08,0,.88,.55];
     const [left,top,right,bottom]=rect,cx=(left+right)/2,cy=(top+bottom)/2,fx=2/(right-left),fy=fx*map.height/map.width;
     rasterTargets(map,rect,eyePoints,fx,fy,cx,cy,432);
-    eyeIrisCount=0;
     for(let i=0;i<gpuBudget;i++){
       const q=i*3,u=eyePoints[q]/fx+cx,v=cy-eyePoints[q+1]/fy;
       let edge=Math.min(smooth((u-left)/(right-left)*7),smooth((right-u)/(right-left)*7),smooth((v-top)/(bottom-top)*7),smooth((bottom-v)/(bottom-top)*7));
       if(eyeView==='eye')edge*=1-smooth((Math.hypot((u-cx)/((right-left)*.53),(v-cy)/((bottom-top)*.62))-.70)/.30);
-      const du=u-.343,dv=(v-.226)*map.height/map.width,along=du*.866-dv*.5,across=du*.5+dv*.866;
-      const iris=Math.hypot(along/.027,across/.010)<1;
-      const pupil=Math.abs(along)<.014&&Math.abs(across)<.002;
-      eyePoints[q+2]=Math.max(.00001,eyePoints[q+2]*edge)*(iris?-1:1);
-      if(pupil)eyePoints[q+2]=.025;
-      if(iris&&!pupil)eyeIrisCount++;
+      eyePoints[q+2]=inSocket(u,v)?.00001:Math.max(.00001,eyePoints[q+2]*edge);
     }
-    // Fill the ruby eye recess with fine grains while preserving a dark pupil.
-    for(let i=0;i<gpuBudget;i+=32){
-      const a=hash(i+58)*Math.PI*2,r=Math.sqrt(hash(i+71)),along=Math.cos(a)*r*.025,across=Math.sin(a)*r*.009;
-      if(Math.abs(along)<.014&&Math.abs(across)<.002)continue;
-      const u=.343+along*.866+across*.5,v=.226+(-along*.5+across*.866)*map.width/map.height;
-      eyePoints.set([(u-cx)*fx,(cy-v)*fy,-(.45+hash(i+95)*.5)],i*3);eyeIrisCount++;
+    // Fill the socket with ruby grains that thin out toward a soft, oval pupil.
+    for(let i=0;i<gpuBudget;i+=30){
+      for(let k=0;k<40;k++){
+        const u=.317+hash(i+58+k*131)*.049,v=.214+hash(i+71+k*173)*.024;if(!inSocket(u,v))continue;
+        const du=u-.3405,dv=(v-.2262)*map.height/map.width,along=du*.866-dv*.5,across=du*.5+dv*.866;
+        if(hash(i+37+k*97)>smooth((Math.hypot(along/.0105,across/.0052)-.55)/.75))continue;
+        eyePoints.set([(u-cx)*fx,(cy-v)*fy,-(.3+hash(i+95)*.7)],i*3);break;
+      }
     }
     eyeIrisCount=0;for(let i=0;i<gpuBudget;i++)if(eyePoints[i*3+2]<0)eyeIrisCount++;
     gpuPoints?.upload();lastDraw=-Infinity;
@@ -393,12 +392,12 @@ void main(){
  float red=(u_shape>2.5||(u_shape>.5&&u_shape<1.5))?0.:(mod(float(gl_VertexID),20.)<.5?1.:0.);if(u_redEye>.5)red=max(red,iris*(u_shape>2.5?1.-step(1.-ss(u_brandMorph/.6),seed):1.));
  vec3 gold=mix(vec3(.76,.46,.13),vec3(1.,.85,.45),sqrt(sat(light)));v_color=mix(gold,vec3(1.,.12,.19),red);v_color=mix(v_color,vec3(1.,.96,.76),glint*.45*(1.-red));
  if(u_shape>2.5){v_color=mix(vec3(.66,.32,.065),vec3(1.,.83,.42),pow(sat(light),.65))*(1.3+u_shine*.3);v_color+=vec3(1.,.79,.36)*glint*(.2+u_shine*.7);v_color=mix(v_color,vec3(1.,.012,.024)*(1.15+glint*.25),red);}
- if(u_shape>.5&&u_shape<1.5){v_color=mix(vec3(.35,.18,.04),vec3(1.,.84,.44),pow(sat(light),.8));v_color=mix(v_color,vec3(1.,.015,.035),red);}
+ if(u_shape>.5&&u_shape<1.5){v_color=mix(vec3(.66,.32,.065),vec3(1.,.83,.42),pow(sat(light),.65))*1.3+vec3(1.,.79,.36)*glint*.5;v_color=mix(v_color,vec3(1.,.015,.035)*(1.+glint*.5),red);}
  float material=u_shape<.5?.75+sqrt(sat(light))*.25:.82+sqrt(sat(light))*.18;float facing=u_shape<.5?mix(1.,.65,ss((nz+.1)/.8)):1.;
  v_alpha=u_alpha*ss(u_form/.80)*(.65+.35*wave)*material*facing*sqrt(max(0.,1.-u_surface))*(1.+glint*.75);if(u_redEye>.5&&iris>.5)v_alpha*=1.4;
- if(u_shape>.5&&u_shape<1.5)v_alpha*=(.14+.60*pow(sat(light),.65))*smoothstep(0.,.10,sat(light));
+ if(u_shape>.5&&u_shape<1.5)v_alpha*=(.2+.75*pow(sat(light),.65))*smoothstep(0.,.10,sat(light));
  if(u_shape>2.5){float limit=min(.5,u_viewport.y*.19/(min(u_viewport.x*1.18,u_viewport.y*2.2)*u_scale*.465));v_alpha*=.8*(1.+u_shine*.4)*(1.-smoothstep(limit*.70,limit,abs(a_gaze.y))*(1.-u_brandMorph));}
- float size=seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1;size+=glint*.62+iris*.20;if(u_shape>2.5)size=(size+.4+u_shine*.2)*clamp(u_viewport.x/700.,1.,1.8);gl_PointSize=(u_shape>.5&&u_shape<1.5)?max(.7,size*.70*u_dpr):max(1.2,size*u_dpr);gl_Position=vec4(position/u_viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+ float size=seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1;size+=glint*.62+iris*.20;if(u_shape>2.5)size=(size+.4+u_shine*.2)*clamp(u_viewport.x/700.,1.,1.8);gl_PointSize=(u_shape>.5&&u_shape<1.5)?max(.7,size*.62*clamp(u_viewport.x/700.,1.,1.8)*u_dpr):max(1.2,size*u_dpr);gl_Position=vec4(position/u_viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`;
     const fs=`#version 300 es
 precision highp float;in vec3 v_color;in float v_alpha;out vec4 outColor;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float edge=1.-smoothstep(.40,1.,d);float alpha=min(1.,v_alpha)*edge;outColor=vec4(v_color*alpha,alpha);}`;
@@ -478,10 +477,10 @@ precision highp float;in vec3 v_color;in float v_alpha;out vec4 outColor;void ma
       const wave=.82+.18*Math.sin(t*1.4+tx*.007+ty*.005+seed*51),glint=Math.pow(Math.max(0,Math.sin(t*(1.5+seed*.6)+seed*733)),14)*state.shimmer;
       const material=shape==='knight'?.75+Math.sqrt(light)*.25:.82+Math.sqrt(light)*.18,facing=shape==='knight'?1-smooth((normalZ+.1)/.8)*.35:1;
       let a=alpha*smooth(form/.80)*(.65+.35*wave)*material*facing*Math.sqrt(1-state.surface)*(1+glint*.75);if(state.redEye&&iris)a*=1.4;
-      if(shape==='eye')a*=(.14+.60*Math.pow(light,.65))*smooth(light/.10);
+      if(shape==='eye')a*=(.2+.75*Math.pow(light,.65))*smooth(light/.10);
       if(shape==='gaze'){const limit=Math.min(.5,height*.19/(Math.min(width*1.18,height*2.2)*state.scale*.465));a*=.8*(1+state.shine*.4)*(1-smooth((Math.abs(gazePoints[q+1])-limit*.70)/(limit*.30))*(1-state.brandMorph));}
       const red=shape==='gaze'?state.redEye&&iris&&seed<1-smooth(state.brandMorph/.6):((shape!=='eye'&&i%20===0)||state.redEye&&iris),size=(seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1)+glint*.62+(iris?.20:0)+(shape==='gaze'?.4+state.shine*.2:0);
-      const grainScale=shape==='gaze'?clamp(width/700,1,1.8):shape==='eye'?.70:1;
+      const grainScale=shape==='gaze'?clamp(width/700,1,1.8):shape==='eye'?.62*clamp(width/700,1,1.8):1;
       if(px<-4||px>width+4||py<-4||py>height+4||a<.025)continue;
       const color=red?3:glint>.65?4:light>.55?2:light>.18?1:0,bucket=color*4+Math.min(3,Math.floor(clamp(a)*4));
       const j=i*4;rectangles[j]=px;rectangles[j+1]=py;rectangles[j+2]=size*grainScale;rectangles[j+3]=size*grainScale;next[i]=heads[bucket];heads[bucket]=i;
@@ -512,7 +511,7 @@ precision highp float;in vec3 v_color;in float v_alpha;out vec4 outColor;void ma
     const changed=Object.keys(state).some(key=>state[key]!==last[key]),time=finite(milliseconds,0),t=time*.001;
     drawNav(t);if(!changed&&time-lastDraw<15&&time>=lastDraw)return;
     last=state;lastDraw=time;draws++;ctx.clearRect(0,0,width,height);
-    const halo=state.shape==='gaze'?'drop-shadow(0 0 2px #e3aa3db3) drop-shadow(0 0 7px #dba4414a)':'none';particleCanvas.style.filter=halo;if(gpuPoints)gpuPoints.canvas.style.filter=halo;
+    const halo=state.shape==='gaze'||state.shape==='eye'?'drop-shadow(0 0 2px #e3aa3db3) drop-shadow(0 0 7px #dba4414a)':'none';particleCanvas.style.filter=halo;if(gpuPoints)gpuPoints.canvas.style.filter=halo;
     particleCanvas.style.opacity=state.alpha>.001&&form>0?'1':'0';
     const meshAlpha=state.shape==='knight'?state.alpha*Math.sqrt(state.surface):0;
     meshCanvas.style.transform=`translate(${(state.x-.5)*100}vw,${(state.y-.5)*100}vh)`;meshCanvas.style.opacity=scene&&renderer==='original-webgl2'?String(meshAlpha):'0';
