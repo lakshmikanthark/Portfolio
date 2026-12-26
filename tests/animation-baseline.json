@@ -5,7 +5,7 @@
     "assets/knight.json.gz": "943b94a9463392d362e7ddeb15a3d44ae3a7f1bee2f39b1fe4f9f5a17e779165",
     "assets/resume.pdf": "d9b2414e2ee65978ea217b8099d86bc28a2ba7959c67653f3d6673aa2c28ccb0",
     "assets/knight.json": "d8b3de17c49384d201ee7ee020006dd441a62e598f4c1178d91089a32ac49ea3",
-    "assets/css/site.css": "66e4d2dffe9682dc778b1f27190a0daf2d98a17c179a75a36e7c5b1bf4fc7bc5",
+    "assets/css/site.css": "f0a34850b39cf2134a8701966dd709e1077173024aef0880235fcb164bc6c0c1",
     "assets/media/9f9acea32bf4f6b3.html": "7dd89468381620fd7e6abbcde404304a53ef80513733ea17f0b73877f8d6c8e2",
     "assets/media/9f8ef1ff23004c5e.webp": "9f8ef1ff23004c5eeb06559d8a0608601cddda57e0d6b00a850036cf8d63e9c0",
     "assets/media/9f908ba2cfa6103d.woff2": "9f908ba2cfa6103dd08e4e59b6be48fafc790f55c7f718be712d3d13170a93fb",
@@ -28,7 +28,7 @@
     "assets/media/8266894cd2f1524e.webp": "8266894cd2f1524e180cfa8334a59805e6b3075d8d71dcca24f3fdfe00a727ae",
     "assets/media/9fea608a947e6702.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
     "assets/js/videos.js": "e116c5df16bb902e6eb71407b5327219922a8febe4d049642323a83fea6ef4fe",
-    "assets/js/scene.js": "5fc5b96e3da726c3c37dd6b241a11f7fd8dc792550f4320329fbff08b113df2d",
+    "assets/js/scene.js": "405f4a7e5f897d637ed7c1db4af2acd698fee068f00f108e9223267c25e192d6",
     "assets/previews/briefspindle.mp4": "2051b249197ccb38493d657f0b9e63476cc6d5ac8819298374ba3b367eadab7f",
     "assets/previews/nextmove.mp4": "663aadd60fd94c47e42bcfa0ac2c57819cb3bd2d3b8e52c7902eac5f0e28d006",
     "assets/previews/thirty-mornings.mp4": "4d5c49d8263494081e2934148dddf5dbe8037e5adff3a9820956991633b1017a",
@@ -43,5 +43,5 @@
   },
   "ui_outside_enquiry": "c8334487b416d3febdecbeea9b68663ee00afb9b04f3f01d1857191de91dd8f3",
   "floor_fingerprint": "366bb32f5e7510f1edd33ee32d200d399fe53224a1736920cde3413350b6b802",
-  "motion_outside_loading": "22ea156c8208a2c48a27520a3076169a7498bd534009e7bba3978d9ee8fe8a91"
+  "motion_outside_loading": "4a46e118d6811ed8e3bdb884f53fb6440d3b85186bb89ecd9fd54da7eea7a811"
 }
