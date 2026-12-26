@@ -1,14 +1,18 @@
-/* Turns the 3D knight in the browser tab: 64 frames of 64 x 64 px, one under the other. */
+/* Turns the 3D knight in the browser tab: 64 frames of 64 x 64 px, one under the other,
+   cropped to the head and neck so it reads at tab size. */
 (function () {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var link = document.querySelector('link[rel="icon"][data-animated]');
-    if (!link) return;
-    var img = new Image(), frames = 64, size = 64;
+    if (!link || !window.Worker) return;
+    var img = new Image(), frames = 64, size = 44;
     img.onload = function () {
-        var c = document.createElement("canvas"), x = c.getContext("2d"), urls = [], i = 0;
+        var c = document.createElement("canvas"), x = c.getContext("2d"), urls = [];
         c.width = c.height = size;
-        for (var k = 0; k < frames; k++) { x.clearRect(0, 0, size, size); x.drawImage(img, 0, -size * k); urls.push(c.toDataURL("image/png")); }
-        setInterval(function () { if (!document.hidden) { link.href = urls[i]; i = (i + 1) % frames; } }, 110);
+        for (var k = 0; k < frames; k++) { x.clearRect(0, 0, size, size); x.drawImage(img, -10, -64 * k - 2); urls.push(c.toDataURL("image/png")); }
+        /* Chrome shows whichever icon link fits the screen best, so the moving one must be the only one. */
+        document.querySelectorAll('link[rel="icon"]').forEach(function (l) { if (l !== link) l.remove(); });
+        link.removeAttribute("sizes");
+        new Worker("assets/js/tab-clock.js").onmessage = function () { link.href = urls[Math.floor(performance.now() / 110) % frames]; };
     };
     img.src = "assets/media/a4d07a8646f6d034.png";
 })();
