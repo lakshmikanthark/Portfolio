@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # Keeps the deploy workflow's GitHub Actions on patched versions.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
