@@ -74,7 +74,8 @@
       out.phase=p<.22?'entering':p<.79?'reading':'leaving';
     }else if(section==='eye'){
       scene.shape='eye';scene.form=fade(p,.02,.32)*(1-fade(p,.64,.97));scene.alpha=1;
-      scene.solid=false;scene.surface=0;scene.scale=h>w?.84:1.18;scene.redEye=true;scene.shimmer=2;
+      scene.solid=false;scene.surface=0;// Fit the whole head inside the screen, whichever side is shorter.
+      scene.scale=Math.min(w*.98,h*.86)/(2*Math.min(w*.42,h*.5));scene.redEye=true;scene.shimmer=2;
       scene.rotation=mix(-.12,.6,fade(p,.64,.97))+idle;
       out.phase=p<.32?'forming':p<.64?'particle-hold':p<.97?'dispersing':'black';
     }else if(section==='services'){

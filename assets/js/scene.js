@@ -234,7 +234,7 @@ root.Knight3D={createScene,choreography,renderSize};
   const positions=decode(source.positions,Float32Array),normals=decode(source.normals,Int16Array),indices=decode(source.indices,Uint32Array);
   // One surface population is reused by every pose and the miniature Knight.
   const surface=new Float32Array(gpuBudget*8),movement=new Float32Array(gpuBudget*2),eyePoints=new Float32Array(gpuBudget*3),facePoints=new Float32Array(gpuBudget*3),gazePoints=new Float32Array(gpuBudget*3),brandPoints=new Float32Array(gpuBudget*2);
-  let brandAspect=1,eyeSource=null,eyeView='eye',eyePortrait=false,eyeIrisCount=0;
+  let brandAspect=1,eyeSource=null,eyeView='eye',eyeIrisCount=0;
   const areas=new Float64Array(indices.length/3);let totalArea=0;
   for(let f=0;f<indices.length;f+=3){
     const a=indices[f]*3,b=indices[f+1]*3,c=indices[f+2]*3;
@@ -315,22 +315,20 @@ root.Knight3D={createScene,choreography,renderSize};
   const eyeSocket=[[0.3179,0.2282],[0.3219,0.2251],[0.3288,0.2217],[0.3363,0.2185],[0.3441,0.2162],[0.3522,0.2149],[0.3598,0.2146],[0.3645,0.2149],[0.3638,0.2175],[0.3617,0.2212],[0.3587,0.2248],[0.3545,0.2282],[0.3490,0.2312],[0.3422,0.2344],[0.3362,0.2367],[0.3309,0.2375],[0.3262,0.2369],[0.3240,0.2352],[0.3232,0.2330],[0.3212,0.2306]];
   const inSocket=(u,v)=>{let inside=false;for(let i=0,j=eyeSocket.length-1;i<eyeSocket.length;j=i++){const[a,b]=eyeSocket[i],[c,d]=eyeSocket[j];if((b>v)!==(d>v)&&u<(c-a)*(v-b)/(d-b)+a)inside=!inside;}return inside;};
   function setEyeView(view){
-    eyeView=view==='eye'?'eye':'detailed';const portrait=eyePortrait=innerHeight>innerWidth;
+    eyeView=view==='eye'?'eye':'detailed';
     if(!eyeSource)return eyeView;
-    const map=eyeSource,rect=eyeView==='eye'?portrait?[.085,0,.80,.60]:[.165,.095,.755,.395]:[.08,0,.88,.55];
-    const [left,top,right,bottom]=rect,cx=(left+right)/2,cy=(top+bottom)/2,fx=(eyeView==='eye'?2.9:2)/(right-left),fy=fx*map.height/map.width;
+    const map=eyeSource,rect=eyeView==='eye'?[.09,0,.865,.62]:[.08,0,.88,.55];
+    const [left,top,right,bottom]=rect,cx=(left+right)/2,cy=(top+bottom)/2,fx=2/(right-left),fy=fx*map.height/map.width;
     rasterTargets(map,rect,eyePoints,fx,fy,cx,cy,432);
     for(let i=0;i<gpuBudget;i++){
       const q=i*3,u=eyePoints[q]/fx+cx,v=cy-eyePoints[q+1]/fy;
-      const l=smooth((u-left)/(right-left)*7),r=smooth((right-u)/(right-left)*7),b=smooth((bottom-v)/(bottom-top)*7);
-      let edge=Math.min(l,r,smooth((v-top)/(bottom-top)*7),b);
-      // Portrait keeps the ears; landscape clears the header and the scroll cue.
-      if(eyeView==='eye'&&portrait)edge=Math.min(l,r,b);
-      else if(eyeView==='eye')edge*=(1-smooth((Math.hypot((u-cx)/((right-left)*.60),(v-cy)/((bottom-top)*.66))-.72)/.28))*(1-smooth((eyePoints[q+1]-.48)/.18))*(1-smooth((-eyePoints[q+1]-.52)/.20))*smooth((Math.hypot(eyePoints[q]/.34,(eyePoints[q+1]+.66)/.17)-.75)/.45);
+      // The whole head fits, so only the neck has an edge: it thins out into loose grains.
+      const neck=1-smooth((v+(u-.5)*.12+(hash(i+41)-.5)*.12-.36)/.21);
+      const edge=eyeView==='eye'?neck:Math.min(smooth((u-left)/(right-left)*7),smooth((right-u)/(right-left)*7),smooth((v-top)/(bottom-top)*7),smooth((bottom-v)/(bottom-top)*7));
       eyePoints[q+2]=inSocket(u,v)?.00001:Math.max(.00001,eyePoints[q+2]*edge);
     }
     // Fill the socket with ruby grains that thin out toward a soft, oval pupil.
-    for(let i=0;i<gpuBudget;i+=30){
+    for(let i=0;i<gpuBudget;i+=64){
       for(let k=0;k<40;k++){
         const u=.317+hash(i+58+k*131)*.049,v=.214+hash(i+71+k*173)*.024;if(!inSocket(u,v))continue;
         const du=u-.3405,dv=(v-.2262)*map.height/map.width,along=du*.866-dv*.5,across=du*.5+dv*.866;
@@ -400,7 +398,7 @@ void main(){
  v_alpha=u_alpha*ss(u_form/.80)*(.65+.35*wave)*material*facing*sqrt(max(0.,1.-u_surface))*(1.+glint*.75);if(u_redEye>.5&&iris>.5)v_alpha*=1.4;
  if(u_shape>.5&&u_shape<1.5)v_alpha*=(.2+.75*pow(sat(light),.65))*smoothstep(0.,.10,sat(light));
  if(u_shape>2.5){float limit=min(.5,u_viewport.y*.19/(min(u_viewport.x*1.18,u_viewport.y*2.2)*u_scale*.465));v_alpha*=.8*(1.+u_shine*.4)*(1.-smoothstep(limit*.70,limit,abs(a_gaze.y))*(1.-u_brandMorph));}
- float size=seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1;size+=glint*.62+iris*.20;if(u_shape>2.5)size=(size+.4+u_shine*.2)*clamp(u_viewport.x/700.,1.,1.8);gl_PointSize=(u_shape>.5&&u_shape<1.5)?max(.7,size*.72*clamp(u_viewport.x/700.,1.,1.8)*u_dpr):max(1.2,size*u_dpr);gl_Position=vec4(position/u_viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+ float size=seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1;size+=glint*.62+iris*.20;if(u_shape>2.5)size=(size+.4+u_shine*.2)*clamp(u_viewport.x/700.,1.,1.8);gl_PointSize=(u_shape>.5&&u_shape<1.5)?max(.7,size*.66*clamp(min(u_viewport.x*.42,u_viewport.y*.5)*u_scale/225.,.95,1.9)*u_dpr):max(1.2,size*u_dpr);gl_Position=vec4(position/u_viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`;
     const fs=`#version 300 es
 precision highp float;in vec3 v_color;in float v_alpha;out vec4 outColor;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float edge=1.-smoothstep(.40,1.,d);float alpha=min(1.,v_alpha)*edge;outColor=vec4(v_color*alpha,alpha);}`;
@@ -432,7 +430,6 @@ precision highp float;in vec3 v_color;in float v_alpha;out vec4 outColor;void ma
 
   function resize(){
     width=Math.max(1,innerWidth);height=Math.max(1,innerHeight);dpr=Math.min(devicePixelRatio||1,2);
-    if(eyeSource&&height>width!==eyePortrait)setEyeView(eyeView);
     particleCanvas.width=Math.round(width*dpr);particleCanvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
     if(gpuPoints){gpuPoints.canvas.width=particleCanvas.width;gpuPoints.canvas.height=particleCanvas.height;}
     if(navCanvas&&navContext){navCanvas.width=Math.round(48*dpr);navCanvas.height=Math.round(58*dpr);navContext.setTransform(dpr,0,0,dpr,0,0);}
@@ -484,7 +481,7 @@ precision highp float;in vec3 v_color;in float v_alpha;out vec4 outColor;void ma
       if(shape==='eye')a*=(.2+.75*Math.pow(light,.65))*smooth(light/.10);
       if(shape==='gaze'){const limit=Math.min(.5,height*.19/(Math.min(width*1.18,height*2.2)*state.scale*.465));a*=.8*(1+state.shine*.4)*(1-smooth((Math.abs(gazePoints[q+1])-limit*.70)/(limit*.30))*(1-state.brandMorph));}
       const red=shape==='gaze'?state.redEye&&iris&&seed<1-smooth(state.brandMorph/.6):((shape!=='eye'&&i%20===0)||state.redEye&&iris),size=(seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1)+glint*.62+(iris?.20:0)+(shape==='gaze'?.4+state.shine*.2:0);
-      const grainScale=shape==='gaze'?clamp(width/700,1,1.8):shape==='eye'?.72*clamp(width/700,1,1.8):1;
+      const grainScale=shape==='gaze'?clamp(width/700,1,1.8):shape==='eye'?.66*clamp(Math.min(width*.42,height*.5)*state.scale/225,.95,1.9):1;
       if(px<-4||px>width+4||py<-4||py>height+4||a<.025)continue;
       const color=red?3:glint>.65?4:light>.55?2:light>.18?1:0,bucket=color*4+Math.min(3,Math.floor(clamp(a)*4));
       const j=i*4;rectangles[j]=px;rectangles[j+1]=py;rectangles[j+2]=size*grainScale;rectangles[j+3]=size*grainScale;next[i]=heads[bucket];heads[bucket]=i;
