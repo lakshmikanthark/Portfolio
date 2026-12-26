@@ -77,7 +77,15 @@
       scene.solid=false;scene.surface=0;// Fit the whole head inside the screen, whichever side is shorter.
       scene.scale=Math.min(w*.98,h*.86)/(2*Math.min(w*.42,h*.5));scene.redEye=true;scene.shimmer=2;
       scene.rotation=mix(-.12,.6,fade(p,.64,.97))+idle;
-      if(root.LKEyeMode==='fill'){scene.fill=1;out.phase=p<.32?'forming':p<.64?'particle-hold':p<.97?'dispersing':'black';}
+      if(root.LKEyeMode!=='zoom'){
+        // Close-up that runs past every edge: show a set share of the artwork's width, with the eye placed for each screen shape.
+        const shape=w/h,share=clamp(.30+(shape-.5)*.25,.28,.56),fit=Math.min(w*.98,h*.86)/2,wide=clamp((shape-.6)/.7);
+        scene.fill=1;scene.zoom=Math.log2(w/(share*2.58*fit))/3.1;scene.x=mix(.46,.36,wide);scene.y=mix(.42,.45,wide);
+        if(root.LKEyeMode==='both'){
+          const push=fade(p,.40,.74);scene.form=fade(p,.02,.28);scene.rotation=-.12+idle;scene.zoom=mix(scene.zoom,1,push);scene.x=mix(scene.x,.5,push);scene.y=mix(scene.y,.5,push);
+          scene.burst=clamp((p-.60)/.36)**1.5;scene.alpha=1-fade(p,.94,.97);
+        }
+        out.phase=p<.32?'forming':p<.64?'particle-hold':p<.97?'dispersing':'black';}
       else{
         scene.form=fade(p,.02,.26);scene.rotation=-.12+idle;scene.zoom=fade(p,.32,.72);scene.burst=clamp((p-.60)/.36)**1.5;scene.alpha=1-fade(p,.94,.97);
         out.phase=p<.26?'forming':p<.32?'particle-hold':p<.60?'zooming':p<.97?'dispersing':'black';

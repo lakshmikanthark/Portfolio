@@ -378,18 +378,15 @@ uniform vec2 u_viewport,u_center;uniform float u_form,u_surface,u_alpha,u_scale,
 out vec3 v_color;out float v_alpha,v_blur;
 float sat(float v){return clamp(v,0.,1.);}float ss(float v){v=sat(v);return v*v*(3.-2.*v);}float h(float v){return fract(sin(v*127.1+311.7)*43758.5453);}
 void main(){
- bool eye=u_shape>.5&&u_shape<1.5;float dust=0.,near=1.;v_blur=0.;
+ bool eye=u_shape>.5&&u_shape<1.5;float near=1.;v_blur=0.;
  float seed=a_meta.x,t=u_time,co=cos(u_rotation),si=sin(u_rotation),light=a_meta.y;vec2 target;float nz=-1.,iris=0.;
  if(u_shape>2.5){float breath=1.+sin(t*.85)*.008;float gw=min(u_viewport.x*1.18,u_viewport.y*2.2)*u_scale;float gh=gw*.465;float bw=min(u_viewport.x*.70,u_viewport.y*.65);vec2 gaze=u_center*u_viewport+vec2(a_gaze.x*gw,-a_gaze.y*gh)*breath;vec2 brand=u_center*u_viewport+vec2(a_brand.x*bw,-a_brand.y*bw/u_brandAspect);target=mix(gaze,brand,u_brandMorph);light=a_gaze.z;iris=1.-step(1.,length(vec2((abs(a_gaze.x)-.29-(a_gaze.y+.115)*.20)/.028,(a_gaze.y+.115)/.075)));}
  else if(u_shape<.5){vec3 p=a_position-vec3(0.,1.45,0.);float xx=p.x*co+p.z*si,zz=-p.x*si+p.z*co;float k=u_viewport.y/(2.*tan(radians(17.)))*u_scale*1.1/(7.8+zz*u_scale*1.1);target=u_center*u_viewport+vec2(-xx,-p.y+.05/(u_scale*1.1))*k;nz=-a_normal.x*si+a_normal.z*co;iris=step(length(vec2((abs(p.x)-.35)/.09,(p.y-.87)/.065)),1.3)*step(p.z,-.05);}
  else{vec3 p=u_shape<1.5?a_eye:a_face;float k=u_shape<1.5?min(u_viewport.x*.42,u_viewport.y*.50):min(u_viewport.x*.72,u_viewport.y*.72);k*=u_scale;float tc=max(.4,cos(u_rotation*.32)),ts=sin(u_rotation*.32)*.12;vec2 q=vec2(p.x*tc,-p.y+p.x*ts);
   // Zoom keeps the iris (-.3535,.2595 on the artwork) as its anchor and brings it to the centre.
-  if(eye)q=(q-vec2(-.3535*tc,-.2595-.3535*ts)*ss(u_zoom*1.5))*exp2(u_zoom*3.1);
-  target=u_center*u_viewport+q*k;light=abs(p.z);
-  // Fill mode: some grains become ribbons of gold dust across the whole screen, behind the head.
-  if(eye&&u_fill>.5&&p.z>0.&&mod(float(gl_VertexID),4.)<.5){dust=1.;float n=floor(h(seed*31.+2.)*11.),x=fract(h(seed*97.+5.)+t*(.006+.004*h(n+3.))),w=h(seed*211.+9.)-.5;
-   float y=(n+.5)/11.+sin(x*5.2+n*1.9+t*.10)*.055+sin(x*11.+n*.7-t*.07)*.018+w*w*w*.34;target=vec2(x,y)*u_viewport;
-   vec2 d=(target-u_center*u_viewport)/(k*vec2(1.02,1.02));light=(.10+.5*h(seed*17.+1.))*smoothstep(.72,1.25,length(d))*(1.-smoothstep(.0,.09,.09-y));}iris=u_shape<1.5?1.-step(0.,p.z):1.-step(1.3,length(vec2((abs(p.x)-.29)/.055,(p.y-.16)/.038)));}
+  if(eye)q=(q-vec2(-.3535*tc,-.2595-.3535*ts)*max(u_fill,ss(u_zoom*1.5)))*exp2(u_zoom*3.1);
+  target=u_center*u_viewport+q*k;light=abs(p.z);iris=u_shape<1.5?1.-step(0.,p.z):1.-step(1.3,length(vec2((abs(p.x)-.29)/.055,(p.y-.16)/.038)));
+}
  float direction=u_shape<.5?sat((a_position.z+1.1)/2.2):sat(.5+target.x/u_viewport.x*.3+seed*.2);float formed=u_shape>2.5?1.:ss((u_form-direction*.17-seed*.075)/.755),flight=1.-formed;
  float a=seed*6.283185+t*(.10+seed*.045)+flight*3.5,r=.22+h(seed*791.+9.)*.48;
  vec2 origin=u_center*u_viewport+vec2(cos(a)*u_viewport.x*r,sin(a*.83)*u_viewport.y*r*1.15);
@@ -407,7 +404,10 @@ void main(){
  float material=u_shape<.5?.75+sqrt(sat(light))*.25:.82+sqrt(sat(light))*.18;float facing=u_shape<.5?mix(1.,.65,ss((nz+.1)/.8)):1.;
  v_alpha=u_alpha*ss(u_form/.80)*(.65+.35*wave)*material*facing*sqrt(max(0.,1.-u_surface))*(1.+glint*.75);if(u_redEye>.5&&iris>.5)v_alpha*=1.4;
  if(u_shape>.5&&u_shape<1.5)v_alpha*=(.2+.75*pow(sat(light),.65))*smoothstep(0.,.10,sat(light));
- if(eye&&u_burst>0.)v_alpha*=smoothstep(.03,.14,near)*mix(1.,.34,v_blur);if(dust>.5)v_alpha*=.8;
+ if(eye&&u_burst>0.)v_alpha*=smoothstep(.03,.14,near)*mix(1.,.34,v_blur);
+ // Close up, grains dim behind the name and the scroll cue so both stay readable.
+ if(eye&&u_zoom>0.){vec2 nameAt=u_viewport.x<768.?vec2(120.,30.):vec2(270.,42.),cueAt=vec2(.5,.885)*u_viewport,menuAt=vec2(u_viewport.x-(u_viewport.x<768.?66.:u_viewport.x*.055+42.),nameAt.y);
+  float clear=min(smoothstep(.75,1.35,length((position-nameAt)/vec2(u_viewport.x<768.?125.:235.,34.))),smoothstep(.7,1.4,length((position-cueAt)/vec2(85.,34.))));clear=min(clear,smoothstep(.75,1.4,length((position-menuAt)/vec2(68.,30.))));v_alpha*=mix(1.,mix(.12,1.,clear),ss(u_zoom*4.));}
  if(u_shape>2.5){float limit=min(.5,u_viewport.y*.19/(min(u_viewport.x*1.18,u_viewport.y*2.2)*u_scale*.465));v_alpha*=.8*(1.+u_shine*.4)*(1.-smoothstep(limit*.70,limit,abs(a_gaze.y))*(1.-u_brandMorph));}
  float size=seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1;size+=glint*.62+iris*.20;if(u_shape>2.5)size=(size+.4+u_shine*.2)*clamp(u_viewport.x/700.,1.,1.8);gl_PointSize=(u_shape>.5&&u_shape<1.5)?max(.7,size*.66*clamp(min(u_viewport.x*.42,u_viewport.y*.5)*u_scale/225.,.95,1.9)*(1.+u_zoom*1.5)*(near>0.?min(1./near,mix(2.2,20.,v_blur)):0.)*u_dpr):max(1.2,size*u_dpr);gl_Position=vec4(position/u_viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`;
