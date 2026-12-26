@@ -28,7 +28,7 @@
     "assets/media/8266894cd2f1524e.webp": "8266894cd2f1524e180cfa8334a59805e6b3075d8d71dcca24f3fdfe00a727ae",
     "assets/media/9fea608a947e6702.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
     "assets/js/videos.js": "e116c5df16bb902e6eb71407b5327219922a8febe4d049642323a83fea6ef4fe",
-    "assets/js/scene.js": "a78c127b7318b644bb477468f443c3752ec4bc551f8a27da29daaf6ee79a245e",
+    "assets/js/scene.js": "96793521cf73268861923d9c60a38f75f1addb12e84b7b5e6cbede34c330441a",
     "assets/previews/briefspindle.mp4": "2051b249197ccb38493d657f0b9e63476cc6d5ac8819298374ba3b367eadab7f",
     "assets/previews/nextmove.mp4": "663aadd60fd94c47e42bcfa0ac2c57819cb3bd2d3b8e52c7902eac5f0e28d006",
     "assets/previews/thirty-mornings.mp4": "4d5c49d8263494081e2934148dddf5dbe8037e5adff3a9820956991633b1017a",
@@ -43,5 +43,5 @@
   },
   "ui_outside_enquiry": "c8334487b416d3febdecbeea9b68663ee00afb9b04f3f01d1857191de91dd8f3",
   "floor_fingerprint": "366bb32f5e7510f1edd33ee32d200d399fe53224a1736920cde3413350b6b802",
-  "motion_outside_loading": "80df15e654d8313f0ea6d15f03018f6f43a0b62e4575a746a22bf5aa6fa88a58"
+  "motion_outside_loading": "bf055db58dba572517d37e7eff9a5de2c934927c015b73b4ad99c7eb7a684a61"
 }
