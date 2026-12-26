@@ -85,7 +85,7 @@
       ?await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
       :JSON.parse(new TextDecoder().decode(data));
     advance('mesh');
-    await load('assets/js/scene.js?v=eye-20261226b');if(fallback)return;
+    await load('assets/js/scene.js?v=speed-20261226');if(fallback)return;
     advance('renderer');
     if(!window.LKScene?.whenReady)throw Error('Scene initialization unavailable');
     await window.LKScene.whenReady;advance('textures');
