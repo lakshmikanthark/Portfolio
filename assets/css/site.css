@@ -518,3 +518,14 @@ html.motion-fallback .hero-role,html:not(.js) .hero-role{position:absolute;z-ind
 .fonts-ready .opening .load-count,.fonts-ready .opening .loading-note{opacity:1}
 @media(max-width:767px){.opening .load-count{font-size:50vw}.opening .loading-note{top:calc(50% + 27vw - 2svh);font-size:30px}}
 @media(max-height:480px){.opening .load-count{font-size:min(30vw,56svh)}.opening .loading-note{top:calc(50% + 27svh);font-size:26px}}
+/* Phones: one bottom row in every section (Connect left, Immerse right), dots centred above it. */
+@media(max-width:767px) and (orientation:portrait){
+#immerse-hint.immerse-hint{left:auto!important;right:var(--pad)!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;height:44px;transform:none!important}
+.enhanced .scene-controls{left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));justify-content:center}
+.hero-role{z-index:48}
+.hero-role::before{position:fixed;inset:auto 0 0;height:175px;background:linear-gradient(to top,#000 108px,transparent)}
+.footer{min-height:100svh;padding-top:78px;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+.footer-lk{font-size:min(56vw,34svh);margin-top:2svh}
+.footer-signature{margin:0 0 2svh}.footer-nav{gap:0 22px;margin-bottom:1svh}.footer-line{padding-top:8px;padding-bottom:0}
+}
+@media(max-width:385px) and (orientation:portrait){html[data-chapter="home"] .immerse-arrow{display:none}}
