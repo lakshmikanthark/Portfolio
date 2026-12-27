@@ -35,6 +35,7 @@ function loader({ knownSize = true, reduced = false, compression = '' } = {}) {
     matchMedia: () => ({ matches: reduced }), fetch: () => network.promise,
     Response, Blob, Uint8Array, TextDecoder, AbortController, console: { warn() {} },
     innerWidth: 390, innerHeight: 844, devicePixelRatio: 1,
+    Image: class {}, LKEmbers: null, // null: this browser cannot draw in a thread, so loader.js draws the embers
     requestAnimationFrame: cb => { frames.set(++frameId, cb); return frameId; },
     cancelAnimationFrame: id => frames.delete(id),
     setTimeout: (cb, ms) => { timers.set(++timerId, { cb, ms }); return timerId; },

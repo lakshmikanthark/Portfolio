@@ -1,6 +1,20 @@
 /* Loading embers. They run in their own thread, so they keep drifting while the page is busy.
    Each ember is simulated: hot air lifts it, turbulence turns it, and it cools from gold to dark red. */
 'use strict';
+if(typeof document==='object'){
+  // On the page: start the thread at once, before the rest of the site's code arrives.
+  // LKEmbers stays null where threads cannot draw; loader.js then draws the simple version.
+  window.LKEmbers=null;
+  const canvas=document.querySelector('#embers'),plain=()=>{
+    window.LKEmbers?.stop();window.LKEmbers=null;if(canvas.isConnected)canvas.replaceWith(canvas.cloneNode());
+  };
+  if(canvas?.transferControlToOffscreen&&typeof Worker==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)try{
+    const worker=new Worker(document.currentScript.src),box=()=>({w:innerWidth,h:innerHeight,d:devicePixelRatio||1});
+    const view=canvas.transferControlToOffscreen(),resize=()=>worker.postMessage(box());
+    worker.onmessage=worker.onerror=plain;worker.postMessage({canvas:view,...box()},[view]);addEventListener('resize',resize);
+    window.LKEmbers={stop(){removeEventListener('resize',resize);worker.terminate();}};
+  }catch{plain();}
+}else{
 const NOISE=`float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}`;
 // Warm light and thin smoke, lit from below the screen.
@@ -64,7 +78,7 @@ function step(dt){
   }
 }
 function paint(){
-  const grow=Math.min(1,clock/1.1),W=canvas.width,H=canvas.height;let n=0;
+  const grow=Math.min(1,.35+clock*2.6),W=canvas.width,H=canvas.height;let n=0;
   gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.useProgram(air.program);gl.bindBuffer(gl.ARRAY_BUFFER,air.buffer);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);
@@ -117,6 +131,7 @@ self.onmessage=({data:message})=>{
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
     fit(message);
     // Begin with embers already in the air, then let the light come up.
-    for(let i=0;i<350;i++)step(.02);clock=0;next(draw);
+    for(let i=0;i<160;i++)step(.045);clock=0;next(draw);
   }catch{self.postMessage('failed');}
 };
+}
