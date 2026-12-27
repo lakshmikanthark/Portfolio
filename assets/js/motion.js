@@ -12,11 +12,11 @@
   function locate(y,layout){let at=0;for(let i=0;i<layout.length;i++){if(y+.25>=layout[i].top)at=i;else break;}return at;}
   // Chosen chapter distances live in the stylesheet; only animated chapter
   // travel is shortened on phones. Incoming fire travel is scaled the same way.
-  const mobileScrollScale=(width,height=Infinity,coarse=false)=>width<768||(coarse&&width<1024&&height<600)?.55:1;
+  const mobileScrollScale=(width,height=Infinity,coarse=false)=>width<768||(coarse&&width<1024&&height<600)?.55:.67;
   // Fire travel is measured in full screens on every device, so a phone flick
-  // cannot skip it. The chapter (150svh in the stylesheet) must stay longer than
+  // cannot skip it. The chapter (120svh in the stylesheet) must stay longer than
   // one screen, or the next chapter scrolls into view before the red covers it.
-  const redCoverScreens=.8,redChapterScreens=1.5,redHold=.35;
+  const redCoverScreens=.8,redChapterScreens=1.2,redHold=.06;
   // Extra archive scroll (48svh in the stylesheet) keeps the posters clear of the fire.
   const archiveTailScreens=.48;
   function heldIndex(p,count,holdShare=.6){
@@ -50,8 +50,8 @@
   }
   // Both boundaries share exactly the same full incoming wipe and retreat.
   function coverFlame(p){
-    const retreat=fade(p,.96,1);
-    return {coverage:fade(p,.90,.96),edge:retreat>=1?'hold':'rise',retreat};
+    const retreat=fade(p,.975,1);
+    return {coverage:fade(p,.90,.975),edge:retreat>=1?'hold':'rise',retreat};
   }
   function entryFlame(y,top,coverLength){
     return coverFlame(mix(.90,1,range(y,top-coverLength,top)));
@@ -85,7 +85,7 @@
       out.phase=p<.28?'forming':p<.40?'particle-hold':p<.60?'zooming':p<.97?'dispersing':'black';
     }else if(section==='services'){
       const move=fade(p,.15,.23),center=fade(p,.77,.83),left=mobile?.18:.245;
-      scene.form=fade(p,.005,.10)*(1-fade(p,.90,.985));scene.surface=fade(p,.11,.15)*(1-fade(p,.83,.88));scene.alpha=1;
+      scene.form=fade(p,.005,.10)*(1-fade(p,.90,.975));scene.surface=fade(p,.11,.15)*(1-fade(p,.83,.88));scene.alpha=1;
       scene.x=mix(mix(.5,left,move),.5,center);scene.y=mix(.5,mobile?.53:.52,move*(1-center));
       scene.scale=mix(mix(mobile?.90:1.06,mobile?.75:1,move),mobile?.90:1.06,center);
       scene.rotation=mix(1.2,-.45,fade(p,.025,.15))+Math.sin(clock*.00024)*.045*(1-center);
@@ -100,7 +100,7 @@
       if(p<=redHold){out.flame={coverage:1,edge:'hold'};out.phase='red-hold';}
       else{
         const reveal=range(p,redHold,1);
-        out.flame={coverage:1-fade(reveal,.15,1),edge:'leave',approach:fade(reveal,0,.18)};
+        out.flame={coverage:1-fade(reveal,.10,1),edge:'leave',approach:fade(reveal,0,.14)};
         out.phase='flame-reveal';
       }
     }else if(section==='archive'){
@@ -162,7 +162,7 @@
   const ids=['home','introduction','eye','services','work','journey','archive-entry','archive','archive-exit','afterhours','black-pause','finale','contact','footer'];
   const sections=ids.map($).filter(Boolean),byId=new Map(sections.map(el=>[el.id,el]));
   const opening=$('opening'),flames=$('flames'),flamePanel=$('.flame-red-panel'),flameTopFrame=$('.flame-edge-frame-top'),flameBottomFrame=$('.flame-edge-frame-bottom');
-  const hero=$('hero-title'),heroHeader=$('.header'),heroUtilities=$('.utilities'),heroRole=$('.hero-role'),intro=$('intro-heading'),workHeading=$('.work-heading'),workTitle=$('work-heading'),projectWindow=$('.project-window');
+  const hero=$('hero-title'),heroHeader=$('.header'),heroUtilities=$('.utilities'),heroRole=$('.hero-role'),heroLinks=$('.hero-links'),intro=$('intro-heading'),workHeading=$('.work-heading'),workTitle=$('work-heading'),projectWindow=$('.project-window');
   const serviceWindow=$('.services-window'),serviceTrack=$('services-track'),serviceCards=$$('.service-card'),projectTrack=$('project-track'),projectCards=$$('.project-card');
   const archiveHeading=$('archive-heading'),ring=$('.ring-stage'),artCards=$$('.art-piece'),archiveBottom=$('.archive-bottom');
   const contactCopy=$('.contact-copy'),contactComposition=$('.contact-composition');
@@ -340,7 +340,7 @@
     // Outside the hero, navigation is immediately accessible on deep links.
     show(heroHeader,section==='home'?fade(opts.age,3920,5000):1);
     show(heroUtilities,section==='home'?fade(opts.age,4100,5000):1);
-    const role=section==='home'?1-fade(p,.10,.24):0;show(heroRole,role);set(heroRole,'visibility',role>.02?'visible':'hidden');
+    const role=section==='home'?1-fade(p,.10,.24):0;show(heroRole,role);set(heroRole,'visibility',role>.02?'visible':'hidden');show(heroLinks,role);set(heroLinks,'visibility',role>.02?'visible':'hidden');
     show(intro,introduction.heading.alpha,`translateY(${introduction.heading.y}svh)`);light(introLetters,introduction.heading.lit);
     const services=sample('services',progress('services'),opts),svc=services.cards;
     show(serviceWindow,svc.alpha,`translateX(${svc.enter*18}vw)`);set(serviceWindow,'pointerEvents',svc.alpha>.1?'auto':'none');

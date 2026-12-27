@@ -382,7 +382,7 @@ body:not(.enhanced) .afterhours .pin{display:flex;flex-direction:column}body:not
 #finale-backdrop{position:absolute;inset:0;opacity:0;background:#000;pointer-events:none}
 
 /* Keep the shorter chapter travel when a phone rotates into landscape. */
-@media(max-width:1023px) and (max-height:599px) and (pointer:coarse){:root{--scroll-scale:.55}}
+
 
 /* Small launch refinements; existing scenes and video playback are unchanged. */
 .project-demo-label{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 6px;border:1px solid #8c74433d;border-radius:3px;font:400 9px/1.4 var(--body);letter-spacing:.04em;color:var(--gold)}
@@ -462,7 +462,7 @@ html[data-chapter="journey"] .header,html[data-chapter="contact"] .header{backgr
 /* Keep the scroll cue clear of the project preview. */
 @media(min-width:768px){#immerse-hint[data-section="work"],#immerse-hint[data-section="services"]{bottom:calc(5svh + env(safe-area-inset-bottom))}}
 /* Fire chapters: full-screen travel on phones too. Keep in step with motion.js. */
-.enhanced .flame-scene{height:calc(100dvh + 150svh)}
+.enhanced .flame-scene{height:calc(100dvh + 120svh)}
 .enhanced .archive{height:calc(100dvh + 540svh*var(--scroll-scale,1) + 48svh)}
 .enhanced .journey{padding-bottom:45svh}
 /* Skills, grouped */
@@ -494,15 +494,19 @@ html:is([data-chapter="archive-exit"],[data-chapter="afterhours"],[data-chapter=
 .utility{box-shadow:0 0 22px #dfb05a2e}
 @media(max-width:1023px){.glow-button::after{filter:none;background:radial-gradient(closest-side,#dfb05a3d,transparent)}}
 /* Who LK is, from the first moment: it sits above the loading screen and leaves with the hero. */
-.hero-role{position:fixed;z-index:101;left:calc(var(--pad) + 2px);bottom:84px;width:min(270px,62vw);font:400 13px/1.5 var(--body);color:#cfc8ba}
+.hero-role{position:fixed;z-index:101;left:calc(var(--pad) + 2px);bottom:88px}
 .hero-role p{margin:0}
 .hero-role .hero-role-name{width:max-content;font:400 26px/1.1 'Ruthie',cursive;margin-bottom:6px}
-.hero-role .hero-role-title{font:500 18px/1.2 var(--display);color:#f5f3ed;margin-bottom:4px}
-.hero-role-links{display:flex;gap:20px}
-.hero-role-links a{display:flex;align-items:center;min-height:44px;color:var(--gold);text-decoration:underline;text-underline-offset:5px}
+.hero-role .hero-role-title{font:500 24px/1.05 var(--display);letter-spacing:.01em;color:#f5f3ed}
+.hero-role::before{content:'';position:absolute;z-index:-1;inset:-34px -46px -8px -60px;background:radial-gradient(closest-side,#000d 35%,transparent)}
+.hero-links{display:flex;gap:10px}
+.utilities:has(.hero-links){gap:10px}
 html.scene-ready .hero-role-name,html.motion-fallback .hero-role-name,html:not(.js) .hero-role-name{display:none}
 html.motion-fallback .hero-role,html:not(.js) .hero-role{position:absolute;z-index:4}
 @media(prefers-reduced-motion:reduce){.hero-role{position:absolute;z-index:4}.hero-role-name{display:none}}
-@media(max-height:480px){.hero-role{bottom:66px;width:min(300px,34vw)}.hero-role p:not(.hero-role-name,.hero-role-title,.hero-role-links){display:none}}
-@media(max-width:1023px) and (orientation:portrait){.hero-role{width:min(292px,78vw)}.loading-note{display:none}html[data-chapter="home"] .immerse-hint{left:auto!important;right:var(--pad)!important;top:auto!important;bottom:22px!important;transform:none!important}}
-@media(max-width:767px) and (max-height:680px) and (orientation:portrait){.hero-role p:not(.hero-role-name,.hero-role-title,.hero-role-links){display:none}}
+@media(max-height:480px){.hero-role{bottom:70px}.hero-role .hero-role-title{font-size:20px}}
+@media(max-width:1023px) and (orientation:portrait){.loading-note{display:none}html[data-chapter="home"] .immerse-hint{left:auto!important;right:var(--pad)!important;top:auto!important;bottom:22px!important;transform:none!important}}
+@media(max-width:767px){.hero-role{bottom:76px}.hero-role .hero-role-title{font-size:22px}.hero-role .hero-role-title span{display:block}.hero-link-work{display:none}.hero-links,.utilities:has(.hero-links){gap:8px}}
+/* Laptop scenes a third shorter; phones were already shortened. */
+@media(min-width:768px){:root{--scroll-scale:.67}}
+@media(max-width:1023px) and (max-height:599px) and (pointer:coarse){:root{--scroll-scale:.55}}
