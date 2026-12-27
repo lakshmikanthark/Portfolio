@@ -103,7 +103,7 @@ class Site(unittest.TestCase):
         cls.baseline = json.loads((ROOT / 'tests/animation-baseline.json').read_text())
 
     def test_all_public_page_metadata_and_identity(self):
-        self.assertEqual(len(self.urls), 11)
+        self.assertEqual(len(self.urls), 12)
         titles = set()
         for url, doc in self.docs.items():
             with self.subTest(url=url):
