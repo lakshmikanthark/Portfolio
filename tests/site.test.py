@@ -200,7 +200,7 @@ class Site(unittest.TestCase):
     def test_confirmed_biography_and_project_counts(self):
         data = json.loads(next(s for a, s in self.docs[BASE].scripts if a.get('id') == 'portfolio-data'))
         self.assertEqual(data['profile']['fullName'], 'Lakshmikantha R K')
-        self.assertEqual(data['profile']['email'], 'lakshmikanthark20@gmail.com')
+        self.assertEqual(data['profile']['email'], 'lakshmikanthark3@gmail.com')
         jobs = {item['company']: item['period'] for item in data['experience']}
         self.assertEqual(jobs['Hiland Realty'], 'Jan – Nov 2026')
         self.assertEqual(jobs['Technofly Solutions'], 'Feb – May 2026')
