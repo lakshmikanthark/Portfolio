@@ -494,13 +494,12 @@ html:is([data-chapter="archive-exit"],[data-chapter="afterhours"],[data-chapter=
 .utility{box-shadow:0 0 22px #dfb05a2e}
 @media(max-width:1023px){.glow-button::after{filter:none;background:radial-gradient(closest-side,#dfb05a3d,transparent)}}
 /* Who LK is, from the first moment: it sits above the loading screen and leaves with the hero. */
-.hero-role{position:fixed;z-index:101;left:calc(var(--pad) + 2px);bottom:88px}
+.hero-role{position:fixed;z-index:50;left:calc(var(--pad) + 2px);bottom:88px}
 .hero-role p{margin:0}
 .hero-role .hero-role-title{font:500 24px/1.05 var(--display);letter-spacing:.01em;color:#f5f3ed}
 .hero-role::before{content:'';position:absolute;z-index:-1;inset:-34px -46px -8px -60px;background:radial-gradient(closest-side,#000d 35%,transparent)}
 .hero-links{display:flex;gap:10px}
 .utilities:has(.hero-links){gap:10px}
-html:not(.scene-ready):not(.motion-fallback).js .hero-role{display:none}
 html.motion-fallback .hero-role,html:not(.js) .hero-role{position:absolute;z-index:4}
 @media(prefers-reduced-motion:reduce){.hero-role{position:absolute;z-index:4}}
 @media(max-height:480px){.hero-role{bottom:70px}.hero-role .hero-role-title{font-size:20px}}
@@ -509,9 +508,12 @@ html.motion-fallback .hero-role,html:not(.js) .hero-role{position:absolute;z-ind
 /* Laptop scenes a third shorter; phones were already shortened. */
 @media(min-width:768px){:root{--scroll-scale:.67}}
 @media(max-width:1023px) and (max-height:599px) and (pointer:coarse){:root{--scroll-scale:.55}}
-/* Loading: number and name in the centre, embers behind. */
-#embers{width:100%;height:100%}
-.opening{flex-direction:column;transition:opacity .8s,display .8s allow-discrete}
+/* Loading: the number keeps its original size, the name sits under it, embers behind. */
+.opening{transition:opacity .8s,display .8s allow-discrete}
 .opening[hidden]{opacity:0;pointer-events:none}
-.opening .load-count{font-size:clamp(130px,min(24vw,38svh),380px);line-height:.95;text-shadow:0 6px 60px #ff7a2a59}
-.opening .loading-note{position:relative;left:auto;right:auto;bottom:auto;margin:0 0 9svh;font:400 clamp(38px,min(5.4vw,9svh),84px)/1.15 'Ruthie',cursive;letter-spacing:0}
+.opening .loading-note{left:0;right:0;bottom:auto;top:calc(50% + clamp(74px,14vw,235px) - 2svh);margin:0;font:400 clamp(26px,2.9vw,44px)/1.15 'Ruthie',cursive;letter-spacing:0}
+/* Never show the number or name in a stand-in font: wait for the real one, then fade in. */
+.js .opening .load-count,.js .opening .loading-note{opacity:0;transition:opacity .35s}
+.fonts-ready .opening .load-count,.fonts-ready .opening .loading-note{opacity:1}
+@media(max-width:767px){.opening .load-count{font-size:50vw}.opening .loading-note{top:calc(50% + 27vw - 2svh);font-size:30px}}
+@media(max-height:480px){.opening .load-count{font-size:min(30vw,56svh)}.opening .loading-note{top:calc(50% + 27svh);font-size:26px}}
