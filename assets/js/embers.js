@@ -2,19 +2,33 @@
    Each ember is simulated: hot air lifts it, turbulence turns it, and it cools from gold to dark red. */
 'use strict';
 if(typeof document==='object'){
-  // On the page: start the thread at once, before the rest of the site's code arrives.
-  // LKEmbers stays null where threads cannot draw; loader.js then draws the simple version.
+  // On the page: start at once, before the rest of the site's code arrives. A separate thread is best.
+  // Where threads cannot draw (some Safari versions), the page draws the same embers itself.
+  // LKEmbers is null only when neither works; loader.js then draws a simple version.
   window.LKEmbers=null;
-  const canvas=document.querySelector('#embers'),plain=()=>{
-    window.LKEmbers?.stop();window.LKEmbers=null;if(canvas.isConnected)canvas.replaceWith(canvas.cloneNode());
+  const canvas=document.querySelector('#embers'),box=()=>({w:innerWidth,h:innerHeight,d:devicePixelRatio||1});
+  const run=(send,end)=>{
+    const resize=()=>send(box());addEventListener('resize',resize);
+    window.LKEmbers={stop(){removeEventListener('resize',resize);end();}};
   };
-  if(canvas?.transferControlToOffscreen&&typeof Worker==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)try{
-    const worker=new Worker(document.currentScript.src),box=()=>({w:innerWidth,h:innerHeight,d:devicePixelRatio||1});
-    const view=canvas.transferControlToOffscreen(),resize=()=>worker.postMessage(box());
-    worker.onmessage=worker.onerror=plain;worker.postMessage({canvas:view,...box()},[view]);addEventListener('resize',resize);
-    window.LKEmbers={stop(){removeEventListener('resize',resize);worker.terminate();}};
-  }catch{plain();}
-}else{
+  const fresh=()=>{const old=document.querySelector('#embers'),copy=old.cloneNode();old.replaceWith(copy);return copy;};
+  const onPage=()=>{
+    window.LKEmbers?.stop();window.LKEmbers=null;if(document.querySelector('#opening')?.hidden)return;
+    let on=true;
+    const here={requestAnimationFrame:f=>{if(on)requestAnimationFrame(f);},postMessage(){on=false;window.LKEmbers?.stop();window.LKEmbers=null;fresh();}};
+    engine(here);run(data=>here.onmessage({data}),()=>{on=false;});
+    here.onmessage({data:{canvas:fresh(),...box()}});
+  };
+  if(canvas&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(typeof Worker==='function'&&canvas.transferControlToOffscreen)try{
+      const worker=new Worker(document.currentScript.src),view=canvas.transferControlToOffscreen();
+      worker.onmessage=worker.onerror=onPage;worker.postMessage({canvas:view,...box()},[view]);
+      run(data=>worker.postMessage(data),()=>worker.terminate());
+    }catch{onPage();}
+    else onPage();
+  }
+}else engine(self);
+function engine(self){
 const NOISE=`float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}`;
 // Warm light and thin smoke, lit from below the screen.
