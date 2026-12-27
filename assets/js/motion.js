@@ -162,7 +162,7 @@
   const ids=['home','introduction','eye','services','work','journey','archive-entry','archive','archive-exit','afterhours','black-pause','finale','contact','footer'];
   const sections=ids.map($).filter(Boolean),byId=new Map(sections.map(el=>[el.id,el]));
   const opening=$('opening'),flames=$('flames'),flamePanel=$('.flame-red-panel'),flameTopFrame=$('.flame-edge-frame-top'),flameBottomFrame=$('.flame-edge-frame-bottom');
-  const hero=$('hero-title'),heroHeader=$('.header'),heroUtilities=$('.utilities'),intro=$('intro-heading'),workHeading=$('.work-heading'),workTitle=$('work-heading'),projectWindow=$('.project-window');
+  const hero=$('hero-title'),heroHeader=$('.header'),heroUtilities=$('.utilities'),heroRole=$('.hero-role'),intro=$('intro-heading'),workHeading=$('.work-heading'),workTitle=$('work-heading'),projectWindow=$('.project-window');
   const serviceWindow=$('.services-window'),serviceTrack=$('services-track'),serviceCards=$$('.service-card'),projectTrack=$('project-track'),projectCards=$$('.project-card');
   const archiveHeading=$('archive-heading'),ring=$('.ring-stage'),artCards=$$('.art-piece'),archiveBottom=$('.archive-bottom');
   const contactCopy=$('.contact-copy'),contactComposition=$('.contact-composition');
@@ -340,6 +340,7 @@
     // Outside the hero, navigation is immediately accessible on deep links.
     show(heroHeader,section==='home'?fade(opts.age,3920,5000):1);
     show(heroUtilities,section==='home'?fade(opts.age,4100,5000):1);
+    const role=section==='home'?1-fade(p,.10,.24):0;show(heroRole,role);set(heroRole,'visibility',role>.02?'visible':'hidden');
     show(intro,introduction.heading.alpha,`translateY(${introduction.heading.y}svh)`);light(introLetters,introduction.heading.lit);
     const services=sample('services',progress('services'),opts),svc=services.cards;
     show(serviceWindow,svc.alpha,`translateX(${svc.enter*18}vw)`);set(serviceWindow,'pointerEvents',svc.alpha>.1?'auto':'none');

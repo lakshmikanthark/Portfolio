@@ -435,7 +435,8 @@ html.motion-fallback .archive-controls,html:not(.js) .archive-controls{display:n
 .footer-lk,.footer-signature{pointer-events:none}
 .footer-nav{position:relative;z-index:1}
 /* Same flame frames as the original GIF, losslessly re-encoded as animated WebP (24% smaller). */
-.flame-edge-frame{background-image:url('../media/088d7b4e6549ff3d.webp')}
+/* 1.5 MB, first needed far down the page: it must not compete with the opening scene. */
+html.scene-ready .flame-edge-frame{background-image:url('../media/088d7b4e6549ff3d.webp')}
 
 /* Previews keep the 8:5 shape of their recordings, so nothing is cropped. */
 .experiment-panel{height:var(--panel-height,auto)}
@@ -492,3 +493,16 @@ html:is([data-chapter="archive-exit"],[data-chapter="afterhours"],[data-chapter=
 :is(.service-card,.project-card,.contact-copy):not([inert]) .button-sparks i,html[data-chapter="journey"] .journey .button-sparks i{animation:button-ember 1.9s ease-out infinite;animation-delay:var(--delay)}
 .utility{box-shadow:0 0 22px #dfb05a2e}
 @media(max-width:1023px){.glow-button::after{filter:none;background:radial-gradient(closest-side,#dfb05a3d,transparent)}}
+/* Who LK is, from the first moment: it sits above the loading screen and leaves with the hero. */
+.hero-role{position:fixed;z-index:101;left:calc(var(--pad) + 2px);bottom:84px;width:min(270px,62vw);font:400 13px/1.5 var(--body);color:#cfc8ba}
+.hero-role p{margin:0}
+.hero-role .hero-role-name{width:max-content;font:400 26px/1.1 'Ruthie',cursive;margin-bottom:6px}
+.hero-role .hero-role-title{font:500 18px/1.2 var(--display);color:#f5f3ed;margin-bottom:4px}
+.hero-role-links{display:flex;gap:20px}
+.hero-role-links a{display:flex;align-items:center;min-height:44px;color:var(--gold);text-decoration:underline;text-underline-offset:5px}
+html.scene-ready .hero-role-name,html.motion-fallback .hero-role-name,html:not(.js) .hero-role-name{display:none}
+html.motion-fallback .hero-role,html:not(.js) .hero-role{position:absolute;z-index:4}
+@media(prefers-reduced-motion:reduce){.hero-role{position:absolute;z-index:4}.hero-role-name{display:none}}
+@media(max-height:480px){.hero-role{bottom:66px;width:min(300px,34vw)}.hero-role p:not(.hero-role-name,.hero-role-title,.hero-role-links){display:none}}
+@media(max-width:1023px) and (orientation:portrait){.hero-role{width:min(292px,78vw)}.loading-note{display:none}html[data-chapter="home"] .immerse-hint{left:auto!important;right:var(--pad)!important;top:auto!important;bottom:22px!important;transform:none!important}}
+@media(max-width:767px) and (max-height:680px) and (orientation:portrait){.hero-role p:not(.hero-role-name,.hero-role-title,.hero-role-links){display:none}}

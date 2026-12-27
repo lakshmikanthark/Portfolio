@@ -1,4 +1,4 @@
-Contact: mailto:lakshmikanthark20@gmail.com
+Contact: mailto:lakshmikanthark3@gmail.com
 Expires: 2027-12-08T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://lakshmikantha.in/.well-known/security.txt

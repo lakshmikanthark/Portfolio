@@ -183,7 +183,7 @@ test('Events strip arbitrary form fields and private values', () => {
 });
 
 test('Connect opens the public email and measures contact intent', () => {
-  assert.match(read('index.html'), /id="quick-connect" class="utility" href="mailto:lakshmikanthark20@gmail.com"[^>]*>(?:<svg.*?<\/svg>)?Connect<\/a>/);
+  assert.match(read('index.html'), /id="quick-connect" class="utility" href="mailto:lakshmikanthark3@gmail.com"[^>]*>(?:<svg.*?<\/svg>)?Connect<\/a>/);
   assert.doesNotMatch(read('index.html'), /id="motion-toggle"/);
   const h = analytics({ choice: 'allow' });
   const target = { id: 'quick-connect', matches: selector => selector === 'a[href^="mailto:"]', closest: () => null };
