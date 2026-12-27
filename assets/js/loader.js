@@ -13,7 +13,7 @@
   function startEmbers(){
     if(typeof Worker!=='function'||!canvas?.transferControlToOffscreen)return null;
     try{
-      const worker=new Worker('assets/js/embers.js?v=embers-20261227'),box=()=>({w:innerWidth,h:innerHeight});
+      const worker=new Worker('assets/js/embers.js?v=embers2-20261227'),box=()=>({w:innerWidth,h:innerHeight,d:devicePixelRatio||1});
       const view=canvas.transferControlToOffscreen(),resize=()=>worker.postMessage(box());
       const plain=()=>{
         worker.terminate();if(state.presented)return;
@@ -109,7 +109,7 @@
     const fonts=document.fonts?.load?Promise.all(['400 16px "DM Sans"','500 80px Teko','400 40px Ruthie'].map(font=>document.fonts.load(font))):Promise.resolve();
     await Promise.all([fonts.then(()=>advance('fonts')),reduced?Promise.resolve():prepareScene()]);
     if(fallback)return;
-    await load('assets/js/motion.js?v=embers-20261227');if(fallback)return;advance('motion');
+    await load('assets/js/motion.js?v=embers2-20261227');if(fallback)return;advance('motion');
     await load('assets/js/videos.js');if(fallback)return;advance('previews');
     state.ready=true;state.state='ready';clearTimeout(rescue);syncProgress();
   }

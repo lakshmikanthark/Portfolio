@@ -513,5 +513,5 @@ html.motion-fallback .hero-role,html:not(.js) .hero-role{position:absolute;z-ind
 #embers{width:100%;height:100%}
 .opening{flex-direction:column;transition:opacity .8s,display .8s allow-discrete}
 .opening[hidden]{opacity:0;pointer-events:none}
-.opening .load-count{font-size:clamp(130px,min(24vw,38svh),380px);line-height:.95}
+.opening .load-count{font-size:clamp(130px,min(24vw,38svh),380px);line-height:.95;text-shadow:0 6px 60px #ff7a2a59}
 .opening .loading-note{position:relative;left:auto;right:auto;bottom:auto;margin:0 0 9svh;font:400 clamp(38px,min(5.4vw,9svh),84px)/1.15 'Ruthie',cursive;letter-spacing:0}
