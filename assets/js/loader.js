@@ -2,13 +2,28 @@
 (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const opening=document.querySelector('.opening'),number=document.querySelector('#load-count');
-  const canvas=document.querySelector('#embers'),ec=reduced?null:canvas?.getContext('2d');
+  let canvas=document.querySelector('#embers');const drift=reduced?null:startEmbers();let ec=reduced||drift?null:canvas?.getContext('2d');
   const parts=Object.fromEntries((reduced?['fonts','motion','previews']:['mesh','renderer','textures','fonts','motion','previews']).map(key=>[key,0]));
   const state=window.LKLoading={ready:false,progress:0,displayed:0,presented:false,state:'loading'};
   const controller=new AbortController();
   const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
   let fallback=false,rescue,animation=0,lastTime=null,shown=0,painted=-1;
 
+  // The embers have their own thread: building the Knight blocks this one for a moment.
+  function startEmbers(){
+    if(typeof Worker!=='function'||!canvas?.transferControlToOffscreen)return null;
+    try{
+      const worker=new Worker('assets/js/embers.js?v=embers-20261227'),box=()=>({w:innerWidth,h:innerHeight});
+      const view=canvas.transferControlToOffscreen(),resize=()=>worker.postMessage(box());
+      const plain=()=>{
+        worker.terminate();if(state.presented)return;
+        const fresh=canvas.cloneNode();canvas.replaceWith(fresh);canvas=fresh;ec=canvas.getContext('2d');
+      };
+      worker.onmessage=worker.onerror=plain;
+      worker.postMessage({canvas:view,...box()},[view]);addEventListener('resize',resize);
+      return {stop(){removeEventListener('resize',resize);worker.terminate();}};
+    }catch{return null;}
+  }
   function syncProgress(){
     state.progress=state.ready?100:Math.min(99,Math.floor(Object.values(parts).reduce((sum,n)=>sum+n,0)/Object.keys(parts).length*100));
   }
@@ -42,7 +57,7 @@
     embers(time);
     if(state.ready&&state.displayed===100){
       state.presented=true;document.documentElement.classList.add('scene-ready');opening?.setAttribute('aria-busy','false');
-      animation=requestAnimationFrame(()=>window.LKMotion?.endOpening());return;
+      animation=requestAnimationFrame(()=>window.LKMotion?.endOpening());if(drift)setTimeout(drift.stop,4000);return;
     }
     animation=requestAnimationFrame(frame);
   }
@@ -55,7 +70,7 @@
     if(fallback||state.ready)return;
     fallback=true;state.state='failed';controller.abort();clearTimeout(rescue);cancelAnimationFrame(animation);
     document.documentElement.classList.add('motion-fallback');document.body.classList.remove('enhanced');
-    if(opening)opening.hidden=true;
+    if(opening)opening.hidden=true;drift?.stop();
     document.documentElement.style.overflow='';
   }
   const load=src=>new Promise((resolve,reject)=>{
@@ -94,7 +109,7 @@
     const fonts=document.fonts?.load?Promise.all(['400 16px "DM Sans"','500 80px Teko','400 40px Ruthie'].map(font=>document.fonts.load(font))):Promise.resolve();
     await Promise.all([fonts.then(()=>advance('fonts')),reduced?Promise.resolve():prepareScene()]);
     if(fallback)return;
-    await load('assets/js/motion.js?v=short-20261227');if(fallback)return;advance('motion');
+    await load('assets/js/motion.js?v=embers-20261227');if(fallback)return;advance('motion');
     await load('assets/js/videos.js');if(fallback)return;advance('previews');
     state.ready=true;state.state='ready';clearTimeout(rescue);syncProgress();
   }
