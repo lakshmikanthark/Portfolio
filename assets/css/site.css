@@ -51,7 +51,7 @@ img{display:block;max-width:100%}
 /* The edge-only animated GIF has its flat red/black fields keyed to alpha.
    The plain red panel covers the section; the key lets surrounding page content
    remain visible through the area outside the moving panel, like the reference. */
-.flame-edge-frame{position:absolute;z-index:1;left:0;width:100vw;height:var(--flame-image-height,380px);overflow:visible;opacity:0;pointer-events:none;will-change:top;background-image:url('../media/6ac25c32b05d221b.gif');background-repeat:no-repeat;background-position:left top;background-size:100% 100%}
+.flame-edge-frame{position:absolute;z-index:1;left:0;width:100vw;height:var(--flame-image-height,380px);overflow:visible;opacity:0;pointer-events:none;will-change:top;background-repeat:no-repeat;background-position:left top;background-size:100% 100%}
 .flame-edge-frame-top{transform:scaleY(-1);transform-origin:center center}
 .flame-edge-frame-bottom{transform:none}
 #crosshair{display:none;position:fixed;width:22px;height:22px;z-index:200;pointer-events:none;color:var(--gold);transform:translate(-50%,-50%);transition:transform .25s,color .25s}
