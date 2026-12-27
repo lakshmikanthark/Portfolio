@@ -9,7 +9,7 @@
       status.textContent = '';
       try {
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-        await navigator.clipboard.writeText('lakshmikanthark20@gmail.com');
+        await navigator.clipboard.writeText('lakshmikanthark3@gmail.com');
         status.textContent = 'Email address copied. Paste it into your email app.';
       } catch {
         status.textContent = 'Copy is unavailable here. Select the email address above and copy it manually.';

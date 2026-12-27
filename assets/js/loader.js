@@ -2,7 +2,7 @@
 (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const opening=document.querySelector('.opening'),number=document.querySelector('#load-count');
-  const canvas=document.querySelector('#embers'),ec=reduced?null:canvas?.getContext('2d');
+  let canvas,ec;
   const parts=Object.fromEntries((reduced?['fonts','motion','previews']:['mesh','renderer','textures','fonts','motion','previews']).map(key=>[key,0]));
   const state=window.LKLoading={ready:false,progress:0,displayed:0,presented:false,state:'loading'};
   const controller=new AbortController();
@@ -13,6 +13,9 @@
     state.progress=state.ready?100:Math.min(99,Math.floor(Object.values(parts).reduce((sum,n)=>sum+n,0)/Object.keys(parts).length*100));
   }
   function embers(time){
+    // embers.js normally draws these in its own thread. This is the simple version for browsers that cannot.
+    if(reduced||window.LKEmbers||window.LKEmbers===undefined&&time<4000)return;
+    const now=document.querySelector('#embers');if(now!==canvas){canvas=now;ec=canvas?.getContext('2d');}
     if(!ec)return;
     const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,1.5);
     if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
@@ -41,8 +44,8 @@
     }
     embers(time);
     if(state.ready&&state.displayed===100){
-      state.presented=true;opening?.setAttribute('aria-busy','false');
-      animation=requestAnimationFrame(()=>window.LKMotion?.endOpening());return;
+      state.presented=true;document.documentElement.classList.add('scene-ready');opening?.setAttribute('aria-busy','false');
+      animation=requestAnimationFrame(()=>window.LKMotion?.endOpening());setTimeout(()=>window.LKEmbers?.stop(),4000);return;
     }
     animation=requestAnimationFrame(frame);
   }
@@ -55,7 +58,7 @@
     if(fallback||state.ready)return;
     fallback=true;state.state='failed';controller.abort();clearTimeout(rescue);cancelAnimationFrame(animation);
     document.documentElement.classList.add('motion-fallback');document.body.classList.remove('enhanced');
-    if(opening)opening.hidden=true;
+    if(opening)opening.hidden=true;window.LKEmbers?.stop();
     document.documentElement.style.overflow='';
   }
   const load=src=>new Promise((resolve,reject)=>{
@@ -85,16 +88,18 @@
       ?await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
       :JSON.parse(new TextDecoder().decode(data));
     advance('mesh');
-    await load('assets/js/scene.js?v=speed-20261226');if(fallback)return;
+    // The Knight has arrived, so the connection is free for the large fire picture used further down.
+    new Image().src='assets/media/088d7b4e6549ff3d.webp';
+    await load('assets/js/scene.js?v=warm-20261227');if(fallback)return;
     advance('renderer');
     if(!window.LKScene?.whenReady)throw Error('Scene initialization unavailable');
     await window.LKScene.whenReady;advance('textures');
   }
   async function start(){
     const fonts=document.fonts?.load?Promise.all(['400 16px "DM Sans"','500 80px Teko','400 40px Ruthie'].map(font=>document.fonts.load(font))):Promise.resolve();
-    await Promise.all([fonts.then(()=>advance('fonts')),reduced?Promise.resolve():prepareScene()]);
+    await Promise.all([fonts.then(()=>{document.documentElement.classList.add('fonts-ready');advance('fonts');}),reduced?Promise.resolve():prepareScene()]);
     if(fallback)return;
-    await load('assets/js/motion.js?v=eye-20261226');if(fallback)return;advance('motion');
+    await load('assets/js/motion.js?v=final-20261227');if(fallback)return;advance('motion');
     await load('assets/js/videos.js');if(fallback)return;advance('previews');
     state.ready=true;state.state='ready';clearTimeout(rescue);syncProgress();
   }

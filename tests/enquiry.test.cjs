@@ -31,7 +31,7 @@ function enquiry({ clipboardFails = false } = {}) {
   const location = { set href(value) { drafts.push(value); } };
   const context = {
     $: selector => ({ '#enquiry-form': form, '#form-status': status, '#copy-enquiry': button })[selector],
-    data: { profile: { email: 'lakshmikanthark20@gmail.com' } },
+    data: { profile: { email: 'lakshmikanthark3@gmail.com' } },
     FormData: class { *[Symbol.iterator]() { for (const [key, f] of Object.entries(fields)) yield [key, f.value]; } },
     navigator: { clipboard: { async writeText(value) { if (clipboardFails) throw Error('Denied'); copies.push(value); } } },
     window: { location }
@@ -68,7 +68,7 @@ test('Correcting invalid input recovers and prepares one encoded draft', async (
   h.submit();
   assert.equal(h.drafts.length, 1);
   const url = new URL(h.drafts[0]);
-  assert.equal(url.pathname, 'lakshmikanthark20@gmail.com');
+  assert.equal(url.pathname, 'lakshmikanthark3@gmail.com');
   assert.equal(url.searchParams.get('subject'), 'A project enquiry: AI & automation | LK');
   assert.match(url.searchParams.get('body'), /Organization \/ website: Example & Co/);
   assert.match(url.searchParams.get('body'), /Explain pricing & scope\?$/);
