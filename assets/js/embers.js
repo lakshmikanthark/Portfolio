@@ -12,8 +12,8 @@ void main(){
   float smoke=noise(q*1.6)*.6+noise(q*3.4+4.)*.28+noise(q*7.1+8.)*.12;
   float flicker=.86+.10*noise(vec2(t*2.1,1.))+.08*noise(vec2(t*6.3,5.));
   float side=.70+.30*noise(vec2(x*2.4+t*.10,t*.22));
-  vec3 c=vec3(1.,.36,.08)*exp(-p.y*6.5)*.42*side+vec3(.72,.15,.03)*exp(-p.y*2.3)*.36*(.35+smoke);
-  c+=vec3(.40,.13,.04)*smoothstep(.48,.86,smoke)*exp(-p.y*1.5)*.45;
+  vec3 c=vec3(1.,.36,.08)*exp(-p.y*7.)*.24*side+vec3(.72,.15,.03)*exp(-p.y*2.6)*.22*(.35+smoke);
+  c+=vec3(.40,.13,.04)*smoothstep(.48,.86,smoke)*exp(-p.y*1.5)*.26;
   c=c*flicker*grow+(hash(gl_FragCoord.xy+fract(t))-.5)/255.;
   gl_FragColor=vec4(c,clamp(max(c.r,max(c.g,c.b)),0.,1.));
 }`;
@@ -93,7 +93,7 @@ function draw(now){
 }
 function fit({w,h,d=1}){
   const scale=Math.min(d,1.5,1700/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));ratio=w/h;
-  const count=Math.round(Math.min(330,120+150*ratio));
+  const count=Math.round(Math.min(230,85+105*ratio));
   while(list.length<count)list.push(light({},rand(ratio),rand(-.01,-.09)));
   list.length=count;data=new Float32Array(count*6*FLOATS);
 }

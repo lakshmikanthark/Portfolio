@@ -13,7 +13,7 @@
   function startEmbers(){
     if(typeof Worker!=='function'||!canvas?.transferControlToOffscreen)return null;
     try{
-      const worker=new Worker('assets/js/embers.js?v=embers2-20261227'),box=()=>({w:innerWidth,h:innerHeight,d:devicePixelRatio||1});
+      const worker=new Worker('assets/js/embers.js?v=embers3-20261227'),box=()=>({w:innerWidth,h:innerHeight,d:devicePixelRatio||1});
       const view=canvas.transferControlToOffscreen(),resize=()=>worker.postMessage(box());
       const plain=()=>{
         worker.terminate();if(state.presented)return;
@@ -100,16 +100,16 @@
       ?await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
       :JSON.parse(new TextDecoder().decode(data));
     advance('mesh');
-    await load('assets/js/scene.js?v=speed-20261226');if(fallback)return;
+    await load('assets/js/scene.js?v=warm-20261227');if(fallback)return;
     advance('renderer');
     if(!window.LKScene?.whenReady)throw Error('Scene initialization unavailable');
     await window.LKScene.whenReady;advance('textures');
   }
   async function start(){
     const fonts=document.fonts?.load?Promise.all(['400 16px "DM Sans"','500 80px Teko','400 40px Ruthie'].map(font=>document.fonts.load(font))):Promise.resolve();
-    await Promise.all([fonts.then(()=>advance('fonts')),reduced?Promise.resolve():prepareScene()]);
+    await Promise.all([fonts.then(()=>{document.documentElement.classList.add('fonts-ready');advance('fonts');}),reduced?Promise.resolve():prepareScene()]);
     if(fallback)return;
-    await load('assets/js/motion.js?v=embers2-20261227');if(fallback)return;advance('motion');
+    await load('assets/js/motion.js?v=embers3-20261227');if(fallback)return;advance('motion');
     await load('assets/js/videos.js');if(fallback)return;advance('previews');
     state.ready=true;state.state='ready';clearTimeout(rescue);syncProgress();
   }

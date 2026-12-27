@@ -340,7 +340,7 @@
     // Outside the hero, navigation is immediately accessible on deep links.
     show(heroHeader,section==='home'?fade(opts.age,3920,5000):1);
     show(heroUtilities,section==='home'?fade(opts.age,4100,5000):1);
-    const role=section==='home'?1-fade(p,.10,.24):0;show(heroRole,role);set(heroRole,'visibility',role>.02?'visible':'hidden');show(heroLinks,role);set(heroLinks,'visibility',role>.02?'visible':'hidden');
+    const role=section==='home'?(1-fade(p,.10,.24))*fade(opts.age,4100,5000):0;show(heroRole,role);set(heroRole,'visibility',role>.02?'visible':'hidden');show(heroLinks,role);set(heroLinks,'visibility',role>.02?'visible':'hidden');
     show(intro,introduction.heading.alpha,`translateY(${introduction.heading.y}svh)`);light(introLetters,introduction.heading.lit);
     const services=sample('services',progress('services'),opts),svc=services.cards;
     show(serviceWindow,svc.alpha,`translateX(${svc.enter*18}vw)`);set(serviceWindow,'pointerEvents',svc.alpha>.1?'auto':'none');
