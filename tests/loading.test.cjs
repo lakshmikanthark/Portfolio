@@ -35,6 +35,7 @@ function loader({ knownSize = true, reduced = false, compression = '' } = {}) {
     matchMedia: () => ({ matches: reduced }), fetch: () => network.promise,
     Response, Blob, Uint8Array, TextDecoder, AbortController, console: { warn() {} },
     innerWidth: 390, innerHeight: 844, devicePixelRatio: 1,
+    Image: class {}, LKEmbers: null, // null: this browser cannot draw in a thread, so loader.js draws the embers
     requestAnimationFrame: cb => { frames.set(++frameId, cb); return frameId; },
     cancelAnimationFrame: id => frames.delete(id),
     setTimeout: (cb, ms) => { timers.set(++timerId, { cb, ms }); return timerId; },
@@ -168,7 +169,7 @@ test('Amber particles begin while progress is still zero and stop for reduced mo
   const h = loader(); await h.flushFrames(1);
   assert.equal(h.counter.textContent, '000'); assert.ok(h.emberDraws > 0);
   const quiet = loader({ reduced: true }); await quiet.flushFrames(1); assert.equal(quiet.emberDraws, 0);
-  assert.ok(read('index.html').includes('class="loading-note"'));
+  assert.ok(read('index.html').includes('class="loading-note gold"'));
 });
 
 test('The hero handoff waits for completed progress to be presented', () => {

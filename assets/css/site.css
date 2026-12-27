@@ -51,7 +51,7 @@ img{display:block;max-width:100%}
 /* The edge-only animated GIF has its flat red/black fields keyed to alpha.
    The plain red panel covers the section; the key lets surrounding page content
    remain visible through the area outside the moving panel, like the reference. */
-.flame-edge-frame{position:absolute;z-index:1;left:0;width:100vw;height:var(--flame-image-height,380px);overflow:visible;opacity:0;pointer-events:none;will-change:top;background-image:url('../media/6ac25c32b05d221b.gif');background-repeat:no-repeat;background-position:left top;background-size:100% 100%}
+.flame-edge-frame{position:absolute;z-index:1;left:0;width:100vw;height:var(--flame-image-height,380px);overflow:visible;opacity:0;pointer-events:none;will-change:top;background-repeat:no-repeat;background-position:left top;background-size:100% 100%}
 .flame-edge-frame-top{transform:scaleY(-1);transform-origin:center center}
 .flame-edge-frame-bottom{transform:none}
 #crosshair{display:none;position:fixed;width:22px;height:22px;z-index:200;pointer-events:none;color:var(--gold);transform:translate(-50%,-50%);transition:transform .25s,color .25s}
@@ -382,7 +382,7 @@ body:not(.enhanced) .afterhours .pin{display:flex;flex-direction:column}body:not
 #finale-backdrop{position:absolute;inset:0;opacity:0;background:#000;pointer-events:none}
 
 /* Keep the shorter chapter travel when a phone rotates into landscape. */
-@media(max-width:1023px) and (max-height:599px) and (pointer:coarse){:root{--scroll-scale:.55}}
+
 
 /* Small launch refinements; existing scenes and video playback are unchanged. */
 .project-demo-label{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 6px;border:1px solid #8c74433d;border-radius:3px;font:400 9px/1.4 var(--body);letter-spacing:.04em;color:var(--gold)}
@@ -435,7 +435,8 @@ html.motion-fallback .archive-controls,html:not(.js) .archive-controls{display:n
 .footer-lk,.footer-signature{pointer-events:none}
 .footer-nav{position:relative;z-index:1}
 /* Same flame frames as the original GIF, losslessly re-encoded as animated WebP (24% smaller). */
-.flame-edge-frame{background-image:url('../media/088d7b4e6549ff3d.webp')}
+/* 1.5 MB, first needed far down the page: it must not compete with the opening scene. */
+html.scene-ready .flame-edge-frame{background-image:url('../media/088d7b4e6549ff3d.webp')}
 
 /* Previews keep the 8:5 shape of their recordings, so nothing is cropped. */
 .experiment-panel{height:var(--panel-height,auto)}
@@ -461,7 +462,7 @@ html[data-chapter="journey"] .header,html[data-chapter="contact"] .header{backgr
 /* Keep the scroll cue clear of the project preview. */
 @media(min-width:768px){#immerse-hint[data-section="work"],#immerse-hint[data-section="services"]{bottom:calc(5svh + env(safe-area-inset-bottom))}}
 /* Fire chapters: full-screen travel on phones too. Keep in step with motion.js. */
-.enhanced .flame-scene{height:calc(100dvh + 150svh)}
+.enhanced .flame-scene{height:calc(100dvh + 120svh)}
 .enhanced .archive{height:calc(100dvh + 540svh*var(--scroll-scale,1) + 48svh)}
 .enhanced .journey{padding-bottom:45svh}
 /* Skills, grouped */
@@ -492,3 +493,43 @@ html:is([data-chapter="archive-exit"],[data-chapter="afterhours"],[data-chapter=
 :is(.service-card,.project-card,.contact-copy):not([inert]) .button-sparks i,html[data-chapter="journey"] .journey .button-sparks i{animation:button-ember 1.9s ease-out infinite;animation-delay:var(--delay)}
 .utility{box-shadow:0 0 22px #dfb05a2e}
 @media(max-width:1023px){.glow-button::after{filter:none;background:radial-gradient(closest-side,#dfb05a3d,transparent)}}
+/* Who LK is, from the first moment: it sits above the loading screen and leaves with the hero. */
+.hero-role{position:fixed;z-index:50;left:calc(var(--pad) + 2px);bottom:88px}
+.hero-role p{margin:0}
+.hero-role .hero-role-title{font:500 24px/1.05 var(--display);letter-spacing:.01em;color:#f5f3ed}
+.hero-role::before{content:'';position:absolute;z-index:-1;inset:-34px -46px -8px -60px;background:radial-gradient(closest-side,#000d 35%,transparent)}
+.hero-links{display:flex;gap:10px}
+.utilities:has(.hero-links){gap:10px}
+html.motion-fallback .hero-role,html:not(.js) .hero-role{position:absolute;z-index:4}
+@media(prefers-reduced-motion:reduce){.hero-role{position:absolute;z-index:4}}
+@media(max-height:480px){.hero-role{bottom:70px}.hero-role .hero-role-title{font-size:20px}}
+@media(max-width:1023px) and (orientation:portrait){html[data-chapter="home"] .immerse-hint{left:auto!important;right:var(--pad)!important;top:auto!important;bottom:22px!important;transform:none!important}}
+@media(max-width:767px){.hero-role{bottom:76px}.hero-role .hero-role-title{font-size:22px}.hero-role .hero-role-title span{display:block}.hero-link-work{display:none}.hero-links,.utilities:has(.hero-links){gap:8px}}
+/* Laptop scenes a third shorter; phones were already shortened. */
+@media(min-width:768px){:root{--scroll-scale:.67}}
+@media(max-width:1023px) and (max-height:599px) and (pointer:coarse){:root{--scroll-scale:.55}}
+/* Loading: the number keeps its original size, the name sits under it, embers behind. */
+.opening{transition:opacity .8s,display .8s allow-discrete}
+.opening[hidden]{opacity:0;pointer-events:none}
+.opening .loading-note{left:0;right:0;bottom:auto;top:calc(50% + clamp(74px,14vw,235px) - 2svh);margin:0;font:400 clamp(26px,2.9vw,44px)/1.15 'Ruthie',cursive;letter-spacing:0}
+.opening::before{opacity:.45}
+/* Never show the number or name in a stand-in font: wait for the real one, then fade in. */
+.js .opening .load-count,.js .opening .loading-note{opacity:0;transition:opacity .35s}
+.fonts-ready .opening .load-count,.fonts-ready .opening .loading-note{opacity:1}
+@media(max-width:767px){.opening .load-count{font-size:50vw}.opening .loading-note{top:calc(50% + 27vw - 2svh);font-size:30px}}
+@media(max-height:480px){.opening .load-count{font-size:min(30vw,56svh)}.opening .loading-note{top:calc(50% + 27svh);font-size:26px}}
+/* Phones: one bottom row in every section (Connect left, Immerse right), dots centred above it. */
+@media(max-width:767px) and (orientation:portrait){
+#immerse-hint.immerse-hint{left:auto!important;right:var(--pad)!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;height:44px;transform:none!important}
+.enhanced .scene-controls{left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));justify-content:center}
+.hero-role{z-index:48}
+.hero-role::before{position:fixed;inset:auto 0 0;height:175px;background:linear-gradient(to top,#000 108px,transparent)}
+.footer{min-height:100svh;padding-top:78px;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+.footer-lk{font-size:min(56vw,34svh);margin-top:2svh}
+.footer-signature{margin:0 0 2svh}.footer-nav{gap:0 22px;margin-bottom:1svh}.footer-line{padding-top:8px;padding-bottom:0}
+}
+@media(max-width:385px) and (orientation:portrait){html[data-chapter="home"] .immerse-arrow{display:none}}
+/* Tablets held upright: project text level with its picture. */
+@media(min-width:768px) and (max-width:1023px) and (orientation:portrait){.enhanced .project-card{align-items:start;align-content:center;grid-template-rows:auto}.enhanced .project-card>*{align-self:center}}
+/* Sideways phones: keep the buttons on the first screen, where there is room for them. */
+@media(max-width:1023px) and (max-height:599px) and (pointer:coarse){html[data-chapter="home"] .utilities{display:flex!important;bottom:12px}.hero-role{bottom:66px}.hero-role .hero-role-title{font-size:18px}}

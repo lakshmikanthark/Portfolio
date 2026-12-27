@@ -26,7 +26,7 @@ async function exercise(clipboard) {
 (async () => {
   let copied;
   const success = await exercise({ writeText: async value => { copied = value; } });
-  assert.equal(copied, 'lakshmikanthark20@gmail.com');
+  assert.equal(copied, 'lakshmikanthark3@gmail.com');
   assert.match(success, /Email address copied/);
   assert.match(await exercise(undefined), /copy it manually/);
   assert.match(await exercise({ writeText: async () => { throw new Error('Denied'); } }), /copy it manually/);

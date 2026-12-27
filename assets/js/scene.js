@@ -446,7 +446,10 @@ precision highp float;in vec3 v_color;in float v_alpha,v_blur;uniform float u_gl
   }
   try{gpuPoints=createPointRenderer();if(gpuPoints)activeCount=gpuBudget;}catch(error){remember(new Error('GPU particles unavailable: '+error.message));}
   document.documentElement.dataset.lkParticles=gpuPoints?'webgl2-points':'canvas-2d';
-  const whenReady=Promise.allSettled([boot(),bootNav(),prepareTextures(),prepareBrand()]).then(()=>{lastDraw=-Infinity;lastNav=-Infinity;lastGPU=-Infinity;});
+  const whenReady=Promise.allSettled([boot(),bootNav(),prepareTextures(),prepareBrand()]).then(()=>{lastDraw=-Infinity;lastNav=-Infinity;lastGPU=-Infinity;
+    // Draw the solid Knight once while the loading screen covers it, or its first real frame stutters.
+    if(scene)try{scene.render({eye:[0,1.5,-7.8],target:[0,1.5,0],fov:34,cameraRoll:0,form:1,instances:[{pos:[0,0,0],rot:[0,-.45,0],scale:.87,alpha:1,intensity:1}]},0);}catch(error){usePoster(error);}
+  });
 
   function resize(){
     width=Math.max(1,innerWidth);height=Math.max(1,innerHeight);dpr=Math.min(devicePixelRatio||1,2);
