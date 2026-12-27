@@ -41,19 +41,22 @@ void main(){
  vec2 uvR=vec2(( v_local.x+1.25)/2.5,1.0-y/3.0);
  float wS=pow(max(-no.x,0.0),4.0)*v_vis.x+pow(max(no.x,0.0),4.0)*v_vis.y,wF=pow(max(-no.z,0.0),4.0)*v_vis.z,wR=pow(max(no.z,0.0),4.0)*v_vis.w;
  float ws=wS+wF+wR+1e-4;
- vec3 tex=(texture(u_side,uvS).rgb*wS+texture(u_front,uvF).rgb*wF+texture(u_rear,uvR).rgb*wR)/ws;
+ // Read a reference view only where it contributes; gradients are taken first so the branches stay well defined.
+ vec2 sx=dFdx(uvS),sy=dFdy(uvS),fx=dFdx(uvF),fy=dFdy(uvF),rx=dFdx(uvR),ry=dFdy(uvR);
+ bool useS=wS>ws*.004,useF=wF>ws*.004,useR=wR>ws*.004;
+ vec3 tex=vec3(0.0);
+ if(useS)tex+=textureGrad(u_side,uvS,sx,sy).rgb*wS;if(useF)tex+=textureGrad(u_front,uvF,fx,fy).rgb*wF;if(useR)tex+=textureGrad(u_rear,uvR,rx,ry).rgb*wR;
+ tex/=ws;
  float cover=smoothstep(.04,.45,ws);
  // micro-relief: height gradient from a lightly smoothed texture, taken with explicit taps in each planar
  // projection (no screen-space derivatives -> no 2x2 quad stair-stepping or shimmer), applied in object space.
  const vec3 LW=vec3(.30,.59,.11);
  float tx=1.4/2048.0,ty=1.4/2457.0;
  float sS=1.0/(2.5*tx*2.0),sY=1.0/(3.0*ty*2.0);
- float hS1=dot(texture(u_side,uvS+vec2(tx,0.0),1.0).rgb,LW),hS0=dot(texture(u_side,uvS-vec2(tx,0.0),1.0).rgb,LW);
- float hS3=dot(texture(u_side,uvS+vec2(0.0,ty),1.0).rgb,LW),hS2=dot(texture(u_side,uvS-vec2(0.0,ty),1.0).rgb,LW);
- float hF1=dot(texture(u_front,uvF+vec2(tx,0.0),1.0).rgb,LW),hF0=dot(texture(u_front,uvF-vec2(tx,0.0),1.0).rgb,LW);
- float hF3=dot(texture(u_front,uvF+vec2(0.0,ty),1.0).rgb,LW),hF2=dot(texture(u_front,uvF-vec2(0.0,ty),1.0).rgb,LW);
- float hR1=dot(texture(u_rear,uvR+vec2(tx,0.0),1.0).rgb,LW),hR0=dot(texture(u_rear,uvR-vec2(tx,0.0),1.0).rgb,LW);
- float hR3=dot(texture(u_rear,uvR+vec2(0.0,ty),1.0).rgb,LW),hR2=dot(texture(u_rear,uvR-vec2(0.0,ty),1.0).rgb,LW);
+ float hS0=0.0,hS1=0.0,hS2=0.0,hS3=0.0,hF0=0.0,hF1=0.0,hF2=0.0,hF3=0.0,hR0=0.0,hR1=0.0,hR2=0.0,hR3=0.0;
+ if(useS){hS1=dot(textureGrad(u_side,uvS+vec2(tx,0.0),sx*2.0,sy*2.0).rgb,LW);hS0=dot(textureGrad(u_side,uvS-vec2(tx,0.0),sx*2.0,sy*2.0).rgb,LW);hS3=dot(textureGrad(u_side,uvS+vec2(0.0,ty),sx*2.0,sy*2.0).rgb,LW);hS2=dot(textureGrad(u_side,uvS-vec2(0.0,ty),sx*2.0,sy*2.0).rgb,LW);}
+ if(useF){hF1=dot(textureGrad(u_front,uvF+vec2(tx,0.0),fx*2.0,fy*2.0).rgb,LW);hF0=dot(textureGrad(u_front,uvF-vec2(tx,0.0),fx*2.0,fy*2.0).rgb,LW);hF3=dot(textureGrad(u_front,uvF+vec2(0.0,ty),fx*2.0,fy*2.0).rgb,LW);hF2=dot(textureGrad(u_front,uvF-vec2(0.0,ty),fx*2.0,fy*2.0).rgb,LW);}
+ if(useR){hR1=dot(textureGrad(u_rear,uvR+vec2(tx,0.0),rx*2.0,ry*2.0).rgb,LW);hR0=dot(textureGrad(u_rear,uvR-vec2(tx,0.0),rx*2.0,ry*2.0).rgb,LW);hR3=dot(textureGrad(u_rear,uvR+vec2(0.0,ty),rx*2.0,ry*2.0).rgb,LW);hR2=dot(textureGrad(u_rear,uvR-vec2(0.0,ty),rx*2.0,ry*2.0).rgb,LW);}
  // object-space tangent gradients: side -> (0,dy,dz), front -> (dx,dy,0) with x mirrored, rear -> (dx,dy,0)
  vec3 gS=vec3(0.0,-(hS3-hS2)*sY,(hS1-hS0)*sS);
  vec3 gF=vec3(-(hF1-hF0)*sS,-(hF3-hF2)*sY,0.0);
@@ -127,7 +130,7 @@ function loadTex(gl,url,unit){
 
 // Render at the display pixel density, bounded only for very large GPU surfaces.
 function renderSize(cssWidth,cssHeight,deviceRatio,mobile,maxSize=8192){
-  const dpr=Math.min(3,Math.max(1,deviceRatio||1));
+  const dpr=Math.min(mobile?2:3,Math.max(1,deviceRatio||1));
   const w=Math.max(1,cssWidth*dpr),h=Math.max(1,cssHeight*dpr);
   const budget=mobile?3000000:9000000;
   const scale=Math.min(1,Math.sqrt(budget/(w*h)),maxSize/Math.max(w,h));
@@ -150,7 +153,7 @@ function createScene(canvas){
   const U=n=>gl.getUniformLocation(prog,n);
   const loc={model:U('u_model'),viewProj:U('u_viewProj'),camera:U('u_camera'),alpha:U('u_alpha'),intensity:U('u_intensity'),dbg:U('u_dbg'),time:U('u_time'),refl:U('u_refl'),floor:U('u_floor'),form:U('u_form')};
   gl.useProgram(prog);gl.uniform1i(U('u_side'),0);gl.uniform1i(U('u_front'),1);gl.uniform1i(U('u_rear'),2);gl.uniform1f(loc.dbg,0);
-  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 
   const textures=[loadTex(gl,src.tex.side,0),loadTex(gl,src.tex.front,1),loadTex(gl,src.tex.rear,2)];
   const texs=textures.map(item=>item.texture);
@@ -176,8 +179,8 @@ function createScene(canvas){
     for(const inst of state.instances){if(inst.scale<.025||inst.alpha<.015)continue;
       const model=M.composePivot(inst.pos,inst.rot,inst.scale,[0,1.45,0]);
       const upright=Math.abs(inst.rot[2])<.12&&Math.abs(inst.rot[0])<.25;
-      if(upright){const fy=inst.pos[1]+1.45*(1-inst.scale);const mir=M.multiply(M.translation(0,2*fy,0),M.multiply(M.scaling(1,-1,1),model));drawOne(mir,vp,state.eye,inst.alpha,inst.intensity,time,1,fy);}
-      drawOne(model,vp,state.eye,inst.alpha,inst.intensity,time,0,0);}
+      if(upright){const fy=inst.pos[1]+1.45*(1-inst.scale);const mir=M.multiply(M.translation(0,2*fy,0),M.multiply(M.scaling(1,-1,1),model));gl.frontFace(gl.CW);drawOne(mir,vp,state.eye,inst.alpha,inst.intensity,time,1,fy);}
+      gl.frontFace(gl.CCW);drawOne(model,vp,state.eye,inst.alpha,inst.intensity,time,0,0);}
     gl.bindVertexArray(null);
     if(gl.getError()!==gl.NO_ERROR)throw new Error('Knight draw failed');
     return true;
@@ -229,7 +232,8 @@ root.Knight3D={createScene,choreography,renderSize};
   let gpuPoints=null,activeCount=cpuBudget,lastVisible=0,lastRed=0,lastShimmer=0,lastFlow=0,gazeEyeCount=0;
   // Match the two tilted irises in the original front-texture eye band.
   const gazeIris=(x,y)=>Math.hypot((Math.abs(x)-.29-(y+.115)*.20)/.028,(y+.115)/.075)<1;
-  let navScene=null,navContext=null,navRenderer='unavailable',navAngle=0,navDraws=0;
+  let navContext=null,navRenderer='unavailable',navAngle=0,navDraws=0,navSheet=null,navPose=-1;
+  const NAV_POSES=180;
   const navCanvas=document.getElementById('nav-knight');
   const positions=decode(source.positions,Float32Array),normals=decode(source.normals,Int16Array),indices=decode(source.indices,Uint32Array);
   // One surface population is reused by every pose and the miniature Knight.
@@ -285,8 +289,10 @@ root.Knight3D={createScene,choreography,renderSize};
   }
   async function bootNav(){
     if(!navCanvas)return;
-    try{if(!root.Knight3D?.createScene)throw new Error('No miniature GPU renderer');const candidate=root.Knight3D.createScene(navCanvas);await candidate.ready;navScene=candidate;navRenderer='original-webgl2';}
-    catch{try{navContext=navCanvas.getContext('2d',{alpha:true});}catch{}navRenderer=navContext?'original-mesh-points':'unavailable';}
+// One picture holds 180 poses of a full turn, so the header needs no 3D scene of its own.
+    navContext=navCanvas.getContext('2d',{alpha:true});
+    try{const image=new Image();image.src='assets/media/664551375c432d68.webp';await image.decode();navCanvas.width=96;navCanvas.height=116;navSheet=image;navRenderer='sprite';}
+    catch{navRenderer=navContext?'original-mesh-points':'unavailable';}
     navCanvas.dataset&&(navCanvas.dataset.renderer=navRenderer);
   }
   function imageMap(url,size=480){return new Promise(resolve=>{
@@ -374,7 +380,7 @@ root.Knight3D={createScene,choreography,renderSize};
     const vs=`#version 300 es
 precision highp float;
 layout(location=0)in vec3 a_position;layout(location=1)in vec3 a_normal;layout(location=2)in vec2 a_meta;layout(location=3)in vec3 a_eye;layout(location=4)in vec3 a_face;layout(location=5)in vec3 a_gaze;layout(location=6)in vec2 a_brand;
-uniform vec2 u_viewport,u_center;uniform float u_form,u_surface,u_alpha,u_scale,u_rotation,u_time,u_dpr,u_shape,u_shimmer,u_redEye,u_brandMorph,u_shine,u_brandAspect,u_zoom,u_burst;
+uniform vec2 u_viewport,u_center;uniform float u_form,u_surface,u_alpha,u_scale,u_rotation,u_time,u_dpr,u_shape,u_shimmer,u_redEye,u_brandMorph,u_shine,u_brandAspect,u_zoom,u_burst,u_glow;
 out vec3 v_color;out float v_alpha,v_blur;
 float sat(float v){return clamp(v,0.,1.);}float ss(float v){v=sat(v);return v*v*(3.-2.*v);}float h(float v){return fract(sin(v*127.1+311.7)*43758.5453);}
 void main(){
@@ -409,10 +415,10 @@ void main(){
  if(eye&&u_zoom>0.){vec2 nameAt=u_viewport.x<768.?vec2(120.,30.):vec2(270.,42.),cueAt=vec2(.5,.885)*u_viewport,menuAt=vec2(u_viewport.x-(u_viewport.x<768.?66.:u_viewport.x*.055+42.),nameAt.y);
   float clear=min(smoothstep(.75,1.35,length((position-nameAt)/vec2(u_viewport.x<768.?125.:235.,34.))),smoothstep(.7,1.4,length((position-cueAt)/vec2(85.,34.))));clear=min(clear,smoothstep(.75,1.4,length((position-menuAt)/vec2(68.,30.))));v_alpha*=mix(1.,mix(.12,1.,clear),ss(u_zoom*4.));}
  if(u_shape>2.5){float limit=min(.5,u_viewport.y*.19/(min(u_viewport.x*1.18,u_viewport.y*2.2)*u_scale*.465));v_alpha*=.8*(1.+u_shine*.4)*(1.-smoothstep(limit*.70,limit,abs(a_gaze.y))*(1.-u_brandMorph));}
- float size=seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1;size+=glint*.62+iris*.20;if(u_shape>2.5)size=(size+.4+u_shine*.2)*clamp(u_viewport.x/700.,1.,1.8);gl_PointSize=(u_shape>.5&&u_shape<1.5)?max(.7,size*.66*clamp(min(u_viewport.x*.42,u_viewport.y*.5)*u_scale/225.,.95,1.9)*(1.+u_zoom*1.5)*(near>0.?min(1./near,mix(2.2,20.,v_blur)):0.)*u_dpr):max(1.2,size*u_dpr);gl_Position=vec4(position/u_viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+ float size=seed<.7?.82+seed*.45:1.15+(seed-.7)*1.1;size+=glint*.62+iris*.20;if(u_shape>2.5)size=(size+.4+u_shine*.2)*clamp(u_viewport.x/700.,1.,1.8);gl_PointSize=(u_shape>.5&&u_shape<1.5)?max(.7,size*.66*clamp(min(u_viewport.x*.42,u_viewport.y*.5)*u_scale/225.,.95,1.9)*(1.+u_zoom*1.5)*(near>0.?min(1./near,mix(2.2,20.,v_blur)):0.)*u_dpr):max(1.2,size*u_dpr);if(u_glow>.5){float core=gl_PointSize/u_dpr;v_alpha=v_blur>.01?0.:min(1.,v_alpha)*clamp(core*core*.03,.02,.3);gl_PointSize=max(15.,core*2.2)*u_dpr;}gl_Position=vec4(position/u_viewport*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`;
     const fs=`#version 300 es
-precision highp float;in vec3 v_color;in float v_alpha,v_blur;out vec4 outColor;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float edge=1.-smoothstep(mix(.40,.0,v_blur),1.,d);float alpha=min(1.,v_alpha)*edge;outColor=vec4(v_color*alpha,alpha);}`;
+precision highp float;in vec3 v_color;in float v_alpha,v_blur;uniform float u_glow;out vec4 outColor;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;if(u_glow>.5){float g=v_alpha*(1.-d)*(1.-d);outColor=vec4(vec3(.89,.66,.25)*g,g);return;}float edge=1.-smoothstep(mix(.40,.0,v_blur),1.,d);float alpha=min(1.,v_alpha)*edge;outColor=vec4(v_color*alpha,alpha);}`;
     const compile=(type,text)=>{const s=gl.createShader(type);gl.shaderSource(s,text);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(s);gl.deleteShader(s);throw new Error(message||'Particle shader compilation failed');}return s;};
     try{
       program=gl.createProgram();const v=compile(gl.VERTEX_SHADER,vs);ownedShaders.push(v);const f=compile(gl.FRAGMENT_SHADER,fs);ownedShaders.push(f);gl.attachShader(program,v);gl.attachShader(program,f);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'Particle link failed');
@@ -420,7 +426,7 @@ precision highp float;in vec3 v_color;in float v_alpha,v_blur;out vec4 outColor;
       for(const[location,size,offset]of[[0,3,0],[1,3,3],[2,2,6],[3,3,8],[4,3,11],[5,3,14],[6,2,17]]){gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,size,gl.FLOAT,false,76,offset*4);}
       gl.bindVertexArray(null);particleCanvas.parentNode.insertBefore(canvas,particleCanvas);
     }catch(error){remember(new Error('GPU particles unavailable: '+error.message));try{gl.deleteProgram(program);gl.deleteBuffer(buffer);gl.deleteVertexArray(vao);}catch{}return null;}finally{for(const shader of ownedShaders)gl.deleteShader(shader);}
-    const u=Object.fromEntries(['viewport','center','form','surface','alpha','scale','rotation','time','dpr','shape','shimmer','redEye','brandMorph','shine','brandAspect','zoom','burst'].map(name=>[name,gl.getUniformLocation(program,'u_'+name)]));
+    const u=Object.fromEntries(['viewport','center','form','surface','alpha','scale','rotation','time','dpr','shape','shimmer','redEye','brandMorph','shine','brandAspect','zoom','burst','glow'].map(name=>[name,gl.getUniformLocation(program,'u_'+name)]));
     function upload(){if(!available)return;const data=new Float32Array(gpuBudget*19);for(let i=0;i<gpuBudget;i++){data.set(surface.subarray(i*8,i*8+8),i*19);data.set(eyePoints.subarray(i*3,i*3+3),i*19+8);data.set(facePoints.subarray(i*3,i*3+3),i*19+11);data.set(gazePoints.subarray(i*3,i*3+3),i*19+14);data.set(brandPoints.subarray(i*2,i*2+2),i*19+17);}gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);}
     function clear(){if(!available)return;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
     function draw(state,t){
@@ -429,7 +435,10 @@ precision highp float;in vec3 v_color;in float v_alpha,v_blur;out vec4 outColor;
       gl.useProgram(program);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.uniform2f(u.viewport,width,height);gl.uniform2f(u.center,state.x,state.y);
       for(const name of ['form','surface','alpha','scale','rotation','shimmer','brandMorph','shine','zoom','burst'])gl.uniform1f(u[name],state[name]);
       gl.uniform1f(u.time,t);gl.uniform1f(u.dpr,dpr);gl.uniform1f(u.shape,state.shape==='knight'?0:state.shape==='eye'?1:state.shape==='gaze'?3:2);gl.uniform1f(u.redEye,state.redEye?1:0);gl.uniform1f(u.brandAspect,brandAspect);
-      gl.bindVertexArray(vao);gl.drawArrays(gl.POINTS,0,gpuBudget);gl.bindVertexArray(null);return true;
+      gl.bindVertexArray(vao);gl.uniform1f(u.glow,0);gl.drawArrays(gl.POINTS,0,gpuBudget);
+      // Soft gold glow behind the grains, from a third of them. A CSS blur over the full-screen canvas costs far more.
+      if(state.shape==='eye'||state.shape==='gaze'){gl.blendFunc(gl.ONE_MINUS_DST_ALPHA,gl.ONE);gl.uniform1f(u.glow,1);gl.drawArrays(gl.POINTS,0,Math.floor(gpuBudget/3));}
+      gl.bindVertexArray(null);return true;
     }
     canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();available=false;activeCount=cpuBudget;canvas.style.visibility='hidden';document.documentElement.dataset.lkParticles='canvas-2d';});
     canvas.addEventListener('webglcontextrestored',()=>{available=false;activeCount=cpuBudget;canvas.style.visibility='hidden';remember(new Error('Particle GPU context restored; stable 2D fallback retained until reload'));});
@@ -443,13 +452,16 @@ precision highp float;in vec3 v_color;in float v_alpha,v_blur;out vec4 outColor;
     width=Math.max(1,innerWidth);height=Math.max(1,innerHeight);dpr=Math.min(devicePixelRatio||1,2);
     particleCanvas.width=Math.round(width*dpr);particleCanvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
     if(gpuPoints){gpuPoints.canvas.width=particleCanvas.width;gpuPoints.canvas.height=particleCanvas.height;}
-    if(navCanvas&&navContext){navCanvas.width=Math.round(48*dpr);navCanvas.height=Math.round(58*dpr);navContext.setTransform(dpr,0,0,dpr,0,0);}
-    try{scene?.resize();}catch(error){usePoster(error);}try{navScene?.resize();}catch{}
+    if(navCanvas&&navContext&&!navSheet){navCanvas.width=Math.round(48*dpr);navCanvas.height=Math.round(58*dpr);navContext.setTransform(dpr,0,0,dpr,0,0);}
+    try{scene?.resize();}catch(error){usePoster(error);}
     lastGPU=-Infinity;lastDraw=-Infinity;lastNav=-Infinity;
   }
   function drawNav(t){
-    if(!navCanvas||t-lastNav<1/24&&t>=lastNav)return;lastNav=t;navAngle=-t*.32;navDraws++;
-    if(navScene){try{navScene.render({eye:[0,1.5,-7.8],target:[0,1.5,0],fov:34,cameraRoll:0,form:1,instances:[{pos:[0,0,0],rot:[0,navAngle,0],scale:1.12,alpha:1,intensity:1.1}]},t);return;}catch{try{navScene.dispose();}catch{}navScene=null;navRenderer='unavailable';}}
+    if(!navCanvas||t-lastNav<1/24&&t>=lastNav)return;lastNav=t;navAngle=-t*.32;
+    if(navSheet){
+      const pose=Math.floor(t*.32/(Math.PI*2)*NAV_POSES)%NAV_POSES;if(pose===navPose)return;navPose=pose;navDraws++;
+      navContext.clearRect(0,0,96,116);navContext.drawImage(navSheet,pose%15*96,Math.floor(pose/15)*116,96,116,0,0,96,116);return;
+    }
     if(!navContext)return;
     navContext.clearRect(0,0,48,58);const co=Math.cos(navAngle),si=Math.sin(navAngle);
     // Dense projection of actual mesh samples, not a rotating flat image.
@@ -518,14 +530,21 @@ precision highp float;in vec3 v_color;in float v_alpha,v_blur;out vec4 outColor;
       for(let j=0;j<8;j++){const angle=t*.7+j*2.4,r=radius*(1+hash(j+side*9)*2);ctx.globalAlpha=opacity*(.35+.65*Math.sin(t*1.8+j)**2);ctx.fillStyle=j%3?'#ed1238':'#fff3cd';ctx.fillRect(x+Math.cos(angle)*r,y+Math.sin(angle)*r*.42,.65+hash(j+9),.65+hash(j+9));}ctx.globalAlpha=1;
     }
   }
+  let wasSeen=true;
+  function layer(canvas,on){const v=on?'visible':'hidden';if(canvas.style.visibility!==v)canvas.style.visibility=v;}
   function render(input={},milliseconds=0){
     const form=clamp(finite(input.form,0)),solid=input.solid!==false;
     const state={shape:['knight','eye','face','gaze'].includes(input.shape)?input.shape:'knight',form,surface:solid?clamp(finite(input.surface,smooth((form-.94)/.06)))*smooth((form-.92)/.08):0,alpha:clamp(finite(input.alpha,0)),x:finite(input.x,.5),y:finite(input.y,.5),scale:clamp(finite(input.scale,1),.05,4),rotation:finite(input.rotation,-.38),solid,redEye:!!input.redEye,shimmer:clamp(finite(input.shimmer,1),0,2),brandMorph:clamp(finite(input.brandMorph,0)),shine:clamp(finite(input.shine,0)),zoom:clamp(finite(input.zoom,0)),burst:clamp(finite(input.burst,0))};
     if(state.shape!=='knight')state.surface=0;
     const changed=Object.keys(state).some(key=>state[key]!==last[key]),time=finite(milliseconds,0),t=time*.001;
     drawNav(t);if(!changed&&time-lastDraw<15&&time>=lastDraw)return;
-    last=state;lastDraw=time;draws++;ctx.clearRect(0,0,width,height);
-    const halo=state.shape==='gaze'||state.shape==='eye'?'drop-shadow(0 0 2px #e3aa3db3) drop-shadow(0 0 7px #dba4414a)':'none';particleCanvas.style.filter=halo;if(gpuPoints)gpuPoints.canvas.style.filter=halo;
+    last=state;lastDraw=time;draws++;
+// Full-screen layers cost compositing time even when empty, so only the ones in use stay visible.
+    const seen=state.alpha>.001&&form>0,points=seen&&form>.0001&&state.surface<1,gpu=!!gpuPoints?.available();
+    if(gpuPoints)layer(gpuPoints.canvas,points&&gpu);
+    layer(particleCanvas,seen&&(points&&!gpu||state.redEye&&state.shape==='knight'||!scene));
+    layer(meshCanvas,seen&&state.shape==='knight'&&state.surface>0);
+    if(!seen&&!wasSeen)return;wasSeen=seen;ctx.clearRect(0,0,width,height);
     particleCanvas.style.opacity=state.alpha>.001&&form>0?'1':'0';
     const meshAlpha=state.shape==='knight'?state.alpha*Math.sqrt(state.surface):0;
     meshCanvas.style.transform=`translate(${(state.x-.5)*100}vw,${(state.y-.5)*100}vh)`;meshCanvas.style.opacity=scene&&renderer==='original-webgl2'?String(meshAlpha):'0';
