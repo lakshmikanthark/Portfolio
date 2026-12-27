@@ -105,7 +105,7 @@
       }
     }else if(section==='archive'){
       const enter=fade(p,.015,.145),shrink=fade(p,.235,.315),exit=fade(p,.91,.995);
-      out.heading={alpha:enter*(1-exit),y:-31*shrink,scale:mix(1,mobile?.49:.26,shrink),lit:range(p,.055,.20)};
+      out.heading={alpha:enter*(1-exit),y:(mobile?-27:-31)*shrink,scale:mix(1,mobile?.49:.26,shrink),lit:range(p,.055,.20)};
       out.ring={alpha:fade(p,.325,.38)*(1-exit),q:range(p,.39,.87)*5};
       // Incoming covers for both red chapters are applied at their boundaries.
       out.phase=p<.145?'heading-enter':p<.325?'heading-settle':'ring';
@@ -162,7 +162,7 @@
   const ids=['home','introduction','eye','services','work','journey','archive-entry','archive','archive-exit','afterhours','black-pause','finale','contact','footer'];
   const sections=ids.map($).filter(Boolean),byId=new Map(sections.map(el=>[el.id,el]));
   const opening=$('opening'),flames=$('flames'),flamePanel=$('.flame-red-panel'),flameTopFrame=$('.flame-edge-frame-top'),flameBottomFrame=$('.flame-edge-frame-bottom');
-  const hero=$('hero-title'),heroHeader=$('.header'),heroUtilities=$('.utilities'),heroRole=$('.hero-role'),heroLinks=$('.hero-links'),intro=$('intro-heading'),workHeading=$('.work-heading'),workTitle=$('work-heading'),projectWindow=$('.project-window');
+  const hero=$('hero-title'),heroHeader=$('.header'),heroUtilities=$('.utilities'),heroRole=$('.hero-role'),heroLinks=$('.hero-links'),intro=$('intro-heading'),workHeading=$('.work-heading'),workTitle=$('work-heading'),projectWindow=$('.project-window'),serviceDots=$('.services .scene-controls'),projectDots=$('.work .scene-controls');
   const serviceWindow=$('.services-window'),serviceTrack=$('services-track'),serviceCards=$$('.service-card'),projectTrack=$('project-track'),projectCards=$$('.project-card');
   const archiveHeading=$('archive-heading'),ring=$('.ring-stage'),artCards=$$('.art-piece'),archiveBottom=$('.archive-bottom');
   const contactCopy=$('.contact-copy'),contactComposition=$('.contact-composition');
@@ -343,13 +343,13 @@
     const role=section==='home'?(1-fade(p,.10,.24))*fade(opts.age,4100,5000):0;show(heroRole,role);set(heroRole,'visibility',role>.02?'visible':'hidden');show(heroLinks,role);set(heroLinks,'visibility',role>.02?'visible':'hidden');
     show(intro,introduction.heading.alpha,`translateY(${introduction.heading.y}svh)`);light(introLetters,introduction.heading.lit);
     const services=sample('services',progress('services'),opts),svc=services.cards;
-    show(serviceWindow,svc.alpha,`translateX(${svc.enter*18}vw)`);set(serviceWindow,'pointerEvents',svc.alpha>.1?'auto':'none');
+    show(serviceWindow,svc.alpha,`translateX(${svc.enter*18}vw)`);set(serviceWindow,'pointerEvents',svc.alpha>.1?'auto':'none');show(serviceDots,svc.alpha);set(serviceDots,'visibility',svc.alpha>.1?'visible':'hidden');
     set(serviceTrack,'transform',`translateX(${-svc.q*serviceStep}px)`);
     const activeService=Math.round(svc.q);serviceCards.forEach((card,i)=>{card.inert=i!==activeService||svc.alpha<.1;show(card,clamp(1-Math.abs(i-svc.q)*.55,.25,1));});
     $$('[data-service-step]').forEach((button,i)=>button.setAttribute('aria-current',String(i===activeService)));
     const work=sample('work',progress('work'),opts),wc=work.cards;
     show(workHeading,work.heading.alpha,`translateY(${work.heading.y}svh) scale(${work.heading.scale})`);light(workLetters,work.heading.lit);
-    show(projectWindow,wc.alpha,`translateY(${wc.y}svh)`);set(projectWindow,'pointerEvents',wc.alpha>.1?'auto':'none');
+    show(projectWindow,wc.alpha,`translateY(${wc.y*(w<768?.22:1)}svh)`);set(projectWindow,'pointerEvents',wc.alpha>.1?'auto':'none');show(projectDots,wc.alpha);set(projectDots,'visibility',wc.alpha>.1?'visible':'hidden');
     set(projectTrack,'transform',`translateX(${-wc.q*projectStep}px)`);
     const activeProject=Math.round(wc.q);projectCards.forEach((card,i)=>{card.inert=i!==activeProject||wc.alpha<.1;});
     $$('[data-project-step]').forEach((button,i)=>button.setAttribute('aria-current',String(i===activeProject)));
