@@ -12,8 +12,8 @@ void main(){
   float smoke=noise(q*1.6)*.6+noise(q*3.4+4.)*.28+noise(q*7.1+8.)*.12;
   float flicker=.86+.10*noise(vec2(t*2.1,1.))+.08*noise(vec2(t*6.3,5.));
   float side=.70+.30*noise(vec2(x*2.4+t*.10,t*.22));
-  vec3 c=vec3(1.,.36,.08)*exp(-p.y*7.)*.24*side+vec3(.72,.15,.03)*exp(-p.y*2.6)*.22*(.35+smoke);
-  c+=vec3(.40,.13,.04)*smoothstep(.48,.86,smoke)*exp(-p.y*1.5)*.26;
+  vec3 c=vec3(1.,.36,.08)*exp(-p.y*7.)*.07*side+vec3(.72,.15,.03)*exp(-p.y*2.6)*.07*(.35+smoke);
+  c+=vec3(.40,.13,.04)*smoothstep(.48,.86,smoke)*exp(-p.y*1.5)*.06;
   c=c*flicker*grow+(hash(gl_FragCoord.xy+fract(t))-.5)/255.;
   gl_FragColor=vec4(c,clamp(max(c.r,max(c.g,c.b)),0.,1.));
 }`;
@@ -50,7 +50,7 @@ function step(dt){
   clock+=dt;const gust=.045*Math.sin(clock*.23)+.03*Math.sin(clock*.61+1.4);
   if((burst-=dt)<0){
     // A log settles somewhere below: a small shower leaves from one point.
-    burst=rand(3.4,1.1);const x=rand(ratio);let left=Math.round(rand(15,6));
+    burst=rand(7,3.5);const x=rand(ratio);let left=Math.round(rand(6,3));
     for(const p of list)if(left&&(p.age>p.life||p.y>1.1)){light(p,x+rand(.02,-.02),-.02,rand(.22,.08));left--;}
   }
   for(const p of list){
@@ -74,7 +74,7 @@ function paint(){
     // Moving air fans an ember, so its glow trembles more while it is hot.
     const tremble=.80+.14*Math.sin(clock*p.rate+p.seed)+.12*Math.sin(clock*p.rate*2.37+p.seed*3.1);
     const heat=Math.min(1,Math.pow(cooling,.75)*tremble*1.12),soft=Math.max(0,p.near-.45)*2.4;
-    const radius=p.size*(1+soft*1.5)*(.55+.45*cooling),power=grow*Math.min(1,p.age*3)*Math.min(1,cooling*4)*(.45+.85*heat)/(1+soft*2.1);
+    const radius=p.size*(1+soft*1.5)*(.55+.45*cooling),power=.62*grow*Math.min(1,p.age*3)*Math.min(1,cooling*4)*(.45+.85*heat)/(1+soft*2.1);
     const streak=Math.min(air*.016,radius*2.6),far=radius*9,ux=p.vx/air,uy=p.vy/air;
     for(const [cx,cy] of CORNERS){
       data[n++]=p.x;data[n++]=p.y;data[n++]=heat;data[n++]=power;data[n++]=ux;data[n++]=uy;data[n++]=streak;data[n++]=radius;
@@ -93,7 +93,7 @@ function draw(now){
 }
 function fit({w,h,d=1}){
   const scale=Math.min(d,1.5,1700/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));ratio=w/h;
-  const count=Math.round(Math.min(230,85+105*ratio));
+  const count=Math.round(Math.min(95,38+36*ratio));
   while(list.length<count)list.push(light({},rand(ratio),rand(-.01,-.09)));
   list.length=count;data=new Float32Array(count*6*FLOATS);
 }
