@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
+import hashlib
 import json
 import re
 import runpy
@@ -20,13 +21,13 @@ HTML = runpy.run_path(str(ROOT / 'tests/site.test.py'))['HTML']
 
 class Discovery(unittest.TestCase):
     def test_original_knight_icons_are_available_on_every_portfolio_page(self):
-        originals = {'favicon.ico': 'f7c5704f47ddfab0.ico',
-                     'favicon-96x96.png': 'd89b43f794f58354.png',
-                     'favicon-32x32.png': '88b0a80943686e30.png',
-                     'favicon-16x16.png': '4344958d82478cfe.png',
-                     'apple-touch-icon.png': '16f90d9dd6b18260.png'}
+        originals = {'favicon.ico': 'f7c5704f47ddfab0',
+                     'favicon-96x96.png': 'd89b43f794f58354',
+                     'favicon-32x32.png': '88b0a80943686e30',
+                     'favicon-16x16.png': '4344958d82478cfe',
+                     'apple-touch-icon.png': '16f90d9dd6b18260'}
         for name, original in originals.items():
-            self.assertEqual((ROOT / name).read_bytes(), (ROOT / 'assets/media' / original).read_bytes())
+            self.assertTrue(hashlib.sha256((ROOT / name).read_bytes()).hexdigest().startswith(original), name)
             with Image.open(ROOT / name) as image:
                 self.assertEqual(image.width, image.height)
         robots = RobotFileParser()

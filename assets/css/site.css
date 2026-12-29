@@ -533,3 +533,4 @@ html.motion-fallback .hero-role,html:not(.js) .hero-role{position:absolute;z-ind
 @media(min-width:768px) and (max-width:1023px) and (orientation:portrait){.enhanced .project-card{align-items:start;align-content:center;grid-template-rows:auto}.enhanced .project-card>*{align-self:center}}
 /* Sideways phones: keep the buttons on the first screen, where there is room for them. */
 @media(max-width:1023px) and (max-height:599px) and (pointer:coarse){html[data-chapter="home"] .utilities{display:flex!important;bottom:12px}.hero-role{bottom:66px}.hero-role .hero-role-title{font-size:18px}}
+.timeline .study-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:#e2b869;text-decoration:underline;text-underline-offset:5px}
